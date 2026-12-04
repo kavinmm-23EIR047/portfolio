@@ -207,17 +207,17 @@ const Header = () => {
               <BrandLogo className="w-full h-full object-cover rounded-xl" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight flex items-center gap-1">
+              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-white tracking-tight flex items-center gap-1">
                 WebFlair
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#CBD5E1] -mt-0.5 hidden sm:block">
+              <span className="text-[10px] uppercase font-medium tracking-widest text-[#CBD5E1] -mt-0.5 hidden sm:block">
                 Technologies
               </span>
             </div>
           </Link>
 
           {/* DESKTOP NAVIGATION */}
-          <nav className="hidden lg:flex items-center gap-2 xl:gap-3 bg-white/10 p-1.5 rounded-full border border-white/20 backdrop-blur-md">
+          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2 bg-white/10 p-1.5 rounded-[14px] border border-white/20 backdrop-blur-md">
             
             {/* EXPLORE SERVICES DROPDOWN */}
             <div
@@ -225,7 +225,7 @@ const Header = () => {
               onMouseLeave={() => setDropdownOpen(false)}
             >
               <button
-                className={`flex items-center gap-1.5 text-sm font-bold tracking-wide px-5 py-2.5 rounded-full transition-all duration-200 cursor-pointer ${
+                className={`flex items-center gap-1.5 text-sm font-medium tracking-tight px-4 py-2 rounded-[10px] transition-all duration-200 cursor-pointer ${
                   dropdownOpen || location.pathname === "/services"
                     ? "bg-white text-[#0A4FE0] shadow-sm"
                     : "text-white hover:bg-white/15"
@@ -248,7 +248,7 @@ const Header = () => {
                     className="absolute top-full left-1/2 -translate-x-1/2 mt-3 grid w-[min(92vw,1160px)] grid-cols-[220px_minmax(340px,1fr)_300px] overflow-hidden rounded-[1.75rem] border border-white/70 bg-white shadow-[0_30px_75px_-18px_rgba(4,45,130,0.38)] z-50"
                   >
                     <aside className="border-r border-[#e1ebfa] bg-[#f7faff] p-4">
-                      <p className="mb-3 px-3 pt-1 text-[10px] font-extrabold tracking-[.16em] text-[#7185aa]">
+                      <p className="mb-3 px-3 pt-1 text-[10px] font-semibold tracking-[.16em] text-[#7185aa]">
                         EXPLORE SERVICES
                       </p>
                       <div className="space-y-1">
@@ -257,7 +257,7 @@ const Header = () => {
                             key={id}
                             onMouseEnter={() => setActiveMegaSection(id)}
                             onFocus={() => setActiveMegaSection(id)}
-                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-bold transition-all ${
+                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition-all ${
                               activeMega.id === id
                                 ? "bg-[#e9f1ff] text-[#0956ed] shadow-sm"
                                 : "text-[#122452] hover:bg-white hover:text-[#0956ed]"
@@ -279,13 +279,13 @@ const Header = () => {
                       </div>
                     </aside>
                     <section className="p-8">
-                      <p className="mb-2 text-[10px] font-extrabold tracking-[.16em] text-[#7587aa]">
+                      <p className="mb-2 text-[10px] font-semibold tracking-[.16em] text-[#7587aa]">
                         {activeMega.label.toUpperCase()}
                       </p>
-                      <h2 className="text-[1.45rem] font-extrabold tracking-tight text-[#0a1c52]">
+                      <h2 className="text-[1.45rem] font-normal tracking-tight text-[#0a1c52]">
                         {activeMega.title}
                       </h2>
-                      <p className="mt-1 max-w-[480px] text-sm leading-relaxed text-[#6579a3]">
+                      <p className="mt-1 max-w-[480px] text-sm font-normal leading-relaxed text-[#6579a3]">
                         {activeMega.description}
                       </p>
                       <div className="mt-6 grid grid-cols-2 gap-x-7 gap-y-5">
@@ -316,21 +316,22 @@ const Header = () => {
                     </section>
                     <aside className="relative overflow-hidden bg-gradient-to-br from-[#eaf2ff] via-[#f7faff] to-[#d5e3ff] p-8">
                       <div className="absolute -right-16 -top-12 h-56 w-56 rounded-full bg-[#9bbcff]/35 blur-2xl" />
-                      <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-[#0956ed] shadow-sm">
+                      <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0956ed] shadow-sm">
                         <Sparkles size={14} className="text-amber-400" /> Popular
                       </span>
-                      <h3 className="relative mt-6 max-w-[220px] text-[1.75rem] font-extrabold leading-[1.08] tracking-tight text-[#081a4b]">
+                      <h3 className="relative mt-6 max-w-[220px] text-[1.75rem] font-normal leading-[1.08] tracking-tight text-[#081a4b]">
                         Build Scalable Web Solutions
                       </h3>
-                      <p className="relative mt-3 max-w-[240px] text-sm leading-relaxed text-[#58709c]">
+                      <p className="relative mt-3 max-w-[240px] text-sm font-normal leading-relaxed text-[#58709c]">
                         Turn your ideas into powerful web applications with a product team that stays close.
                       </p>
                       <Link
                         to="/support"
                         onClick={() => setDropdownOpen(false)}
-                        className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-[#0a56ed] px-5 py-3 text-sm font-extrabold text-white shadow-[0_10px_22px_rgba(10,86,237,.28)]"
+                        className="btn-sharp relative mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0a56ed] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(10,86,237,.28)] hover:bg-[#0639A8] group"
                       >
-                        Get Started <ArrowRight size={16} />
+                        <span>Get Started</span>
+                        <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
                       </Link>
                       <img
                         src="/images/mega-menu-laptop-illustration.png"
@@ -350,7 +351,7 @@ const Header = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`text-sm font-bold tracking-wide px-5 py-2.5 rounded-full transition-all duration-200 ${
+                  className={`text-sm font-medium tracking-tight px-4 py-2 rounded-[10px] transition-all duration-200 ${
                     isActive ? "bg-white text-[#0A4FE0] shadow-sm" : "text-white hover:bg-white/15"
                   }`}
                 >
@@ -364,9 +365,9 @@ const Header = () => {
           <div className="hidden lg:flex items-center gap-3">
             <Link
               to="/support"
-              className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-extrabold text-sm px-6 py-3 rounded-full shadow-[0_4px_20px_rgba(255,255,255,0.25)] hover:scale-105 transition-all duration-200"
+              className="btn-sharp inline-flex items-center gap-2 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold text-sm px-5 py-2.5 rounded-[10px] border border-white/60 shadow-[0_6px_20px_rgba(0,0,0,0.16)]"
             >
-              <FaPhoneAlt size={13} />
+              <FaPhoneAlt size={12} />
               <span>Contact Us</span>
             </Link>
           </div>
@@ -374,11 +375,11 @@ const Header = () => {
           {/* MOBILE MENU TOGGLE */}
           <div className="flex items-center gap-3 lg:hidden">
             <button
-              className="w-11 h-11 bg-white/15 border border-white/20 rounded-full flex items-center justify-center text-white cursor-pointer"
+              className="w-10 h-10 bg-white/15 hover:bg-white/25 border border-white/25 rounded-[10px] flex items-center justify-center text-white cursor-pointer transition-colors"
               onClick={() => setIsOpen(true)}
               aria-label="Open navigation menu"
             >
-              <Menu size={22} />
+              <Menu size={21} />
             </button>
           </div>
         </div>
@@ -418,7 +419,8 @@ const Header = () => {
                   </div>
                   <button
                     onClick={() => setIsOpen(false)}
-                    className="w-9 h-9 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-full flex items-center justify-center text-[#0F172A] transition-colors cursor-pointer"
+                    className="w-9 h-9 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-[10px] flex items-center justify-center text-[#0F172A] transition-colors cursor-pointer"
+                    aria-label="Close navigation menu"
                   >
                     <X size={18} />
                   </button>
@@ -554,7 +556,7 @@ const Header = () => {
                 <Link
                   to="/support"
                   onClick={() => setIsOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-extrabold py-3.5 px-6 rounded-full shadow-md text-xs sm:text-sm transition-all hover:scale-105"
+                  className="btn-sharp w-full inline-flex items-center justify-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md text-xs sm:text-sm"
                 >
                   <FaPhoneAlt size={13} />
                   <span>Start Project / Let's Talk</span>

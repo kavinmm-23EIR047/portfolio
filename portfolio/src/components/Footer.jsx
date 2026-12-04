@@ -32,31 +32,31 @@ const Footer = () => {
           {/* Clean Integrated Horizontal Newsletter & CTA Banner */}
           <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8 mb-16 sm:mb-20 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.3)]">
             <div className="max-w-2xl text-center lg:text-left">
-              <span className="text-[10px] sm:text-xs uppercase font-extrabold tracking-widest text-[#CBD5E1] mb-1.5 sm:mb-2 block">
+              <span className="text-[10px] sm:text-xs uppercase font-semibold tracking-widest text-[#CBD5E1] mb-1.5 sm:mb-2 block">
                 Stay Ahead in Tech
               </span>
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold mb-2 sm:mb-3 tracking-tight">
+              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-normal mb-2 sm:mb-3 tracking-[-0.03em]">
                 Let's build something <span className="text-[#CBD5E1]">exceptional.</span>
               </h3>
-              <p className="text-[#CBD5E1] font-medium text-xs sm:text-base lg:text-lg">
+              <p className="text-[#CBD5E1] font-normal text-xs sm:text-base lg:text-lg">
                 Receive curated insights on AI platforms, React engineering, and scalable architecture.
               </p>
             </div>
             
             <form onSubmit={handleSubscribe} className="w-full lg:w-auto max-w-md lg:max-w-none">
-              {/* Clean Horizontal Capsule Bar */}
-              <div className="relative flex items-center bg-white/15 border border-white/25 rounded-full p-1.5 focus-within:border-white focus-within:bg-white/20 transition-all shadow-inner">
+              {/* Clean Sharp Capsule Bar */}
+              <div className="relative flex items-center bg-white/15 border border-white/25 rounded-2xl p-1.5 focus-within:border-white focus-within:bg-white/20 transition-all shadow-inner">
                 <input
                   type="email"
                   required
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="Enter your email address"
-                  className="w-full bg-transparent px-3.5 sm:px-5 py-2 sm:py-3 text-white placeholder-white/60 focus:outline-none font-medium text-xs sm:text-sm"
+                  className="w-full bg-transparent px-3.5 sm:px-5 py-2 sm:py-3 text-white placeholder-white/60 focus:outline-none font-normal text-xs sm:text-sm"
                 />
                 <button
                   type="submit"
-                  className="px-4 sm:px-7 py-2.5 sm:py-3 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-extrabold text-xs sm:text-sm rounded-full flex items-center justify-center gap-1.5 sm:gap-2 shadow-md transition-all duration-200 hover:scale-105 cursor-pointer flex-shrink-0"
+                  className="btn-sharp px-4 sm:px-6 py-2.5 sm:py-3 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 shadow-md cursor-pointer flex-shrink-0"
                 >
                   <span className="flex items-center gap-1.5">
                     {subscribed ? (
@@ -83,16 +83,16 @@ const Footer = () => {
                   <BrandLogo className="w-full h-full object-cover rounded-xl" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-3xl font-extrabold text-white tracking-tight">
+                  <span className="text-3xl font-semibold text-white tracking-tight">
                     WebFlair
                   </span>
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#CBD5E1] -mt-1">
+                  <span className="text-[10px] uppercase font-medium tracking-widest text-[#CBD5E1] -mt-1">
                     Technologies
                   </span>
                 </div>
               </Link>
               
-              <p className="text-[#CBD5E1] font-medium text-sm leading-relaxed mb-8">
+              <p className="text-[#CBD5E1] font-normal text-sm leading-relaxed mb-8">
                 Building scalable web platforms, custom AI automation agents, and modern cloud solutions for ambitious founders and enterprises.
               </p>
               
@@ -109,7 +109,7 @@ const Footer = () => {
                     href={item.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-[#0A4FE0] flex items-center justify-center transition-all duration-200 border border-white/15 text-white shadow-sm hover:scale-110"
+                    className="btn-sharp w-11 h-11 rounded-xl bg-white/10 hover:bg-white hover:text-[#0A4FE0] flex items-center justify-center border border-white/15 text-white shadow-sm"
                   >
                     {item.icon}
                   </a>
@@ -119,7 +119,7 @@ const Footer = () => {
 
             {/* SERVICES */}
             <div>
-              <h4 className="font-extrabold text-base mb-5 uppercase tracking-wider text-white">
+              <h4 className="font-semibold text-base mb-5 uppercase tracking-wider text-white">
                 Solutions
               </h4>
               <ul className="space-y-3.5 text-sm font-medium text-[#CBD5E1]">
@@ -158,7 +158,7 @@ const Footer = () => {
 
             {/* COMPANY */}
             <div>
-              <h4 className="font-extrabold text-base mb-5 uppercase tracking-wider text-white">
+              <h4 className="font-semibold text-base mb-5 uppercase tracking-wider text-white">
                 Company
               </h4>
               <ul className="space-y-3.5 text-sm font-medium text-[#CBD5E1]">
@@ -193,7 +193,7 @@ const Footer = () => {
 
             {/* CONTACT */}
             <div>
-              <h4 className="font-extrabold text-base mb-5 uppercase tracking-wider text-white">
+              <h4 className="font-semibold text-base mb-5 uppercase tracking-wider text-white">
                 Contact & Support
               </h4>
               <ul className="space-y-3.5 text-sm font-medium text-[#CBD5E1]">
@@ -224,7 +224,7 @@ const Footer = () => {
                     href="https://wa.me/919600732162?text=Hi%20AK%20WebFlair%20Technologies%2C%20I%20want%20to%20enquire%20about%20a%20project."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#25D366] text-white text-xs font-extrabold px-4 py-2 rounded-full shadow-md hover:bg-[#20ba5a] transition-all hover:scale-105"
+                    className="btn-sharp inline-flex items-center gap-2 bg-[#25D366] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md hover:bg-[#20ba5a]"
                   >
                     <FaWhatsapp size={15} />
                     <span>WhatsApp Direct Enquiry</span>
@@ -265,11 +265,11 @@ const Footer = () => {
               exit={{ opacity: 0, scale: 0.95 }}
               className="bg-white rounded-[2.5rem] max-w-lg w-full p-8 sm:p-10 shadow-2xl border border-[#CBD5E1]"
             >
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mb-4">
+              <h3 className="text-2xl sm:text-3xl font-normal text-[#0F172A] mb-4">
                 {openModal === "privacy" ? "Privacy Policy" : "Terms & Conditions"}
               </h3>
               
-              <p className="text-[#64748B] text-sm font-medium leading-relaxed mb-8">
+              <p className="text-[#64748B] text-sm font-normal leading-relaxed mb-8">
                 {openModal === "privacy"
                   ? "AK WebFlair Technologies values your privacy. We process client information solely to provide custom software development, AI automation workflows, and technical support. Your data is protected by enterprise-grade encryption and is never sold to third parties."
                   : "By accessing and commissioning services from AK WebFlair Technologies, you agree to our standard software delivery terms, source code ownership milestones, and SLA guarantees for ongoing maintenance."}
@@ -277,7 +277,7 @@ const Footer = () => {
               
               <button
                 onClick={() => setOpenModal(null)}
-                className="w-full py-3.5 bg-[#0A4FE0] text-white font-extrabold text-sm rounded-full hover:bg-[#0639A8] transition-all shadow-md cursor-pointer"
+                className="btn-sharp w-full py-3.5 bg-[#0A4FE0] text-white font-semibold text-sm rounded-xl hover:bg-[#0639A8] shadow-md cursor-pointer"
               >
                 Close Window
               </button>

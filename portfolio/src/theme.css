@@ -77,16 +77,23 @@
   body {
     background-color: var(--bg-light) !important;
     color: var(--text-dark);
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
     min-height: 100vh;
     margin: 0;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    letter-spacing: -0.025em;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
   }
 }

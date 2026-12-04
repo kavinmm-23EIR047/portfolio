@@ -4,11 +4,10 @@ import "./index.css";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import Home from "./pages/Home";
 const CompanyChatbot = lazy(() => import("./components/CompanyChatbot"));
 
-// Load each page only when requested so the initial visit does not download
-// every page (especially the admin dashboard) up front.
-const Home = lazy(() => import("./pages/Home"));
+// Keep secondary routes lazy while rendering the home page immediately.
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ProductsPage = lazy(() => import("./pages/ProductsPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));

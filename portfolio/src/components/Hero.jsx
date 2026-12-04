@@ -114,46 +114,78 @@ const RobotIllustration = () => (
 /* ----- Dashboard mockup ----- */
 const bars = [38, 52, 44, 68, 58, 80, 70, 92];
 
-const DashboardMockup = () => (
-  <div className="w-full h-full bg-white rounded-[1.4rem] sm:rounded-[1.8rem] p-4 sm:p-6 md:p-7 flex flex-col justify-between gap-3 sm:gap-5 relative overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] border border-[#CBD5E1]">
-    {/* Header */}
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2 sm:gap-3">
-        <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 animate-pulse" />
-        <span className="text-xs sm:text-sm font-mono text-[#0F172A] font-bold tracking-wide">studio.live</span>
-      </div>
-      <span className="text-[10px] sm:text-xs font-mono text-[#0A4FE0] bg-[#0A4FE0]/10 px-2.5 py-1 rounded-lg font-bold">+18.4%</span>
-    </div>
+const DashboardMockup = () => {
+  const [activeBar, setActiveBar] = useState(bars.length - 1);
 
-    {/* Chart Area */}
-    <div className="flex items-end gap-1.5 sm:gap-2.5 flex-1 w-full mt-1 sm:mt-2 min-h-[60px] sm:min-h-[80px]">
-      {bars.map((h, i) => (
-        <motion.div
-          key={i}
-          className="flex-1 rounded-t-md sm:rounded-t-lg"
-          style={{ background: i === bars.length - 1 ? "#0A4FE0" : "#CBD5E1" }}
-          initial={{ height: 0 }}
-          animate={{ height: `${h}%` }}
-          transition={{ duration: 0.6, delay: 0.5 + i * 0.05, ease: "easeOut" }}
-        />
-      ))}
-    </div>
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveBar((prev) => (prev + 1) % bars.length);
+    }, 1100);
+    return () => clearInterval(timer);
+  }, []);
 
-    {/* Bottom Stats */}
-    <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
-      {[
-        { label: "Uptime", val: "99.98%" },
-        { label: "Avg load", val: "0.4s" },
-        { label: "Builds", val: "12" },
-      ].map((s) => (
-        <div key={s.label} className="bg-[#F1F5F9] rounded-xl sm:rounded-2xl p-2 sm:p-3 border border-[#E2E8F0]/60 shadow-sm flex flex-col justify-center">
-          <p className="text-[8px] sm:text-[10px] text-[#64748B] font-semibold font-mono mb-0.5 sm:mb-1">{s.label}</p>
-          <p className="text-xs sm:text-base md:text-lg font-bold text-[#0A4FE0] font-mono leading-none">{s.val}</p>
+  return (
+    <div className="w-full h-full bg-white rounded-[1.4rem] sm:rounded-[1.8rem] p-4 sm:p-6 md:p-7 flex flex-col justify-between gap-3 sm:gap-5 relative overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] border border-[#CBD5E1]">
+      {/* Subtle Telemetry Sweep */}
+      <div className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#0A4FE0]/[0.04] to-transparent animate-scan-beam" />
+
+      {/* Header */}
+      <div className="flex items-center justify-between relative z-10">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="relative flex h-2.5 w-2.5 sm:h-3 sm:w-3">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 bg-emerald-500" />
+          </span>
+          <span className="text-xs sm:text-sm font-mono text-[#0F172A] font-semibold tracking-tight">studio.live</span>
         </div>
-      ))}
+        <motion.span
+          animate={{ opacity: [0.85, 1, 0.85] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+          className="text-[10px] sm:text-xs font-mono text-[#0A4FE0] bg-[#0A4FE0]/10 border border-[#0A4FE0]/15 px-2.5 py-1 rounded-lg font-medium tabular-nums"
+        >
+          +18.4%
+        </motion.span>
+      </div>
+
+      {/* Simulated Live Chart Area */}
+      <div className="flex items-end gap-1.5 sm:gap-2.5 flex-1 w-full mt-1 sm:mt-2 min-h-[60px] sm:min-h-[80px] relative z-10">
+        {bars.map((h, i) => {
+          const isHighlighted = i === activeBar;
+          return (
+            <motion.div
+              key={i}
+              className="flex-1 rounded-t-md sm:rounded-t-lg transition-colors duration-300"
+              style={{
+                background: isHighlighted ? "#0A4FE0" : i === bars.length - 1 ? "#3B82F6" : "#CBD5E1",
+              }}
+              initial={{ height: 0 }}
+              animate={{
+                height: isHighlighted ? `${Math.min(100, h + 6)}%` : `${h}%`,
+              }}
+              transition={{
+                height: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+              }}
+            />
+          );
+        })}
+      </div>
+
+      {/* Bottom Stats */}
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-3 relative z-10">
+        {[
+          { label: "Uptime", val: "99.98%" },
+          { label: "Avg load", val: "0.4s" },
+          { label: "Builds", val: "12" },
+        ].map((s) => (
+          <div key={s.label} className="bg-[#F1F5F9] rounded-xl sm:rounded-2xl p-2 sm:p-3 border border-[#E2E8F0]/80 shadow-sm flex flex-col justify-center">
+            <p className="text-[8px] sm:text-[10px] text-[#64748B] font-medium font-mono mb-0.5 sm:mb-1">{s.label}</p>
+            <p className="text-xs sm:text-base md:text-lg font-semibold text-[#0A4FE0] font-mono leading-none tabular-nums">{s.val}</p>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const LegacyHero = () => {
   const [projectCount, setProjectCount] = useState(null);
@@ -211,7 +243,7 @@ const LegacyHero = () => {
               {services.map((s) => (
                 <span
                   key={s}
-                  className="hero-service-pill text-[11px] sm:text-xs md:text-sm font-extrabold uppercase tracking-wider text-white bg-white/[0.15] border border-white/20 rounded-full px-4 sm:px-5 py-1.5 sm:py-2 shadow-sm backdrop-blur-sm"
+                  className="hero-service-pill text-[11px] sm:text-xs md:text-sm font-medium uppercase tracking-wider text-white bg-white/[0.15] border border-white/20 rounded-full px-4 sm:px-5 py-1.5 sm:py-2 shadow-sm backdrop-blur-sm"
                 >
                   {s}
                 </span>
@@ -220,7 +252,7 @@ const LegacyHero = () => {
 
             {/* Main Headline */}
             <motion.h1
-              className="hero-landing-title font-['Space_Grotesk',_sans-serif] text-4xl sm:text-6xl md:text-6xl lg:text-[74px] xl:text-[80px] font-extrabold leading-[1.05] tracking-tight mb-6"
+              className="hero-landing-title font-sans text-4xl sm:text-6xl md:text-6xl lg:text-[74px] xl:text-[80px] font-normal leading-[1.05] tracking-[-0.03em] mb-6"
             >
               <motion.span
                 initial={{ opacity: 0, y: 20 }}
@@ -257,7 +289,7 @@ const LegacyHero = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="hero-landing-description text-[#F1F5F9] text-base sm:text-xl md:text-2xl max-w-xl mb-8 sm:mb-10 leading-relaxed font-medium"
+              className="hero-landing-description text-[#F1F5F9] text-base sm:text-xl md:text-2xl max-w-xl mb-8 sm:mb-10 leading-relaxed font-normal"
             >
               Human-led software engineering and practical AI solutions for businesses in Coimbatore, Tiruppur and the wider Kongu region. We also serve clients in Chennai, Madurai, Bengaluru (Bangalore), Hyderabad, Mumbai and across India, building CRM, web, e-commerce and mobile products.
             </motion.p>
@@ -267,17 +299,18 @@ const LegacyHero = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.4 }}
-              className="hero-landing-actions grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:items-center sm:gap-4 w-full sm:w-auto"
+              className="hero-landing-actions grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:items-center sm:gap-3.5 w-full sm:w-auto"
             >
               <Link
                 to="/support"
-                className="flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-extrabold px-3 sm:px-8 py-3.5 sm:py-4 rounded-full transition-all text-xs sm:text-sm shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] hover:scale-105 whitespace-nowrap"
+                className="btn-sharp group flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold px-4 sm:px-7 py-3.5 sm:py-4 rounded-xl border border-white/80 text-xs sm:text-sm shadow-[0_14px_30px_-10px_rgba(0,0,0,0.28)] whitespace-nowrap"
               >
-                <span>Start a project</span> <FaArrowRight size={12} className="hidden xs:inline-block" />
+                <span>Start a project</span>
+                <FaArrowRight size={12} className="hidden xs:inline-block transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
               <Link
                 to="/products"
-                className="flex items-center justify-center gap-1.5 sm:gap-2 text-white font-bold border-2 border-white/30 px-3 sm:px-8 py-3.5 sm:py-4 rounded-full hover:bg-white/10 transition-colors text-xs sm:text-sm whitespace-nowrap"
+                className="btn-sharp flex items-center justify-center gap-1.5 sm:gap-2 text-white font-medium border border-white/35 bg-white/[0.06] hover:bg-white/15 hover:border-white/60 px-4 sm:px-7 py-3.5 sm:py-4 rounded-xl text-xs sm:text-sm whitespace-nowrap backdrop-blur-sm"
               >
                 <span>See our work</span>
               </Link>
@@ -315,7 +348,7 @@ const LegacyHero = () => {
                 <span className="animate-ping absolute h-full w-full rounded-full bg-[#0A4FE0] opacity-60" />
                 <span className="relative rounded-full h-2.5 w-2.5 bg-[#0A4FE0]" />
               </span>
-              <span className="text-xs sm:text-sm font-extrabold text-[#0A4FE0]">Shipping live</span>
+              <span className="text-xs sm:text-sm font-semibold text-[#0A4FE0]">Shipping live</span>
             </motion.div>
 
             {/* Floating Sticker: Bolt / Automation */}
@@ -346,10 +379,10 @@ const LegacyHero = () => {
                   className="p-2.5 xs:p-3.5 sm:p-6 lg:p-8 flex flex-col justify-center gap-1 min-w-0 text-left"
                 >
                   <Icon className="text-[#0A4FE0] flex-shrink-0" size={14} />
-                  <p className="text-xs xs:text-sm sm:text-2xl lg:text-3xl font-black text-[#0A4FE0] leading-none mt-0.5 truncate font-mono">
+                  <p className="text-xs xs:text-sm sm:text-2xl lg:text-3xl font-medium text-[#0A4FE0] leading-none mt-0.5 truncate font-mono tabular-nums">
                     {s.value}
                   </p>
-                  <p className="text-[9px] xs:text-[10px] sm:text-xs font-bold text-[#64748B] leading-tight truncate sm:whitespace-normal">
+                  <p className="text-[9px] xs:text-[10px] sm:text-xs font-medium text-[#64748B] leading-tight truncate sm:whitespace-normal">
                     {s.label}
                   </p>
                 </div>

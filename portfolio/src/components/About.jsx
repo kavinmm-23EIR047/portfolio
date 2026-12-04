@@ -34,16 +34,16 @@ const LegacyAbout = () => {
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-extrabold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#CBD5E1]">
+          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#CBD5E1]">
             <span className="w-2 h-2 rounded-full bg-[#0A4FE0]" />
             About WebFlair & Leadership
           </div>
           
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-[#0F172A] leading-tight tracking-tight">
+          <h2 className="text-4xl sm:text-5xl font-normal text-[#0F172A] leading-tight tracking-[-0.03em]">
             Engineering Tailored for <span className="text-[#0A4FE0]">Tomorrow</span>
           </h2>
           
-          <p className="mt-4 text-[#64748B] text-lg font-medium">
+          <p className="mt-4 text-[#64748B] text-lg font-normal">
             Discover the principles, engineering excellence, and background driving AK WebFlair Technologies.
           </p>
         </div>
@@ -63,17 +63,17 @@ const LegacyAbout = () => {
             <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
             
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 bg-white/15 text-white border border-white/25 px-4 py-1.5 rounded-full text-xs font-bold w-fit mb-8 tracking-wider backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 bg-white/15 text-white border border-white/25 px-4 py-1.5 rounded-full text-xs font-medium w-fit mb-8 tracking-wider backdrop-blur-md">
                 <FaUserGraduate size={13} /> Founder & Lead Engineer
               </div>
               
-              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-6 leading-[1.15] tracking-tight">
+              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-normal text-white mb-6 leading-[1.15] tracking-[-0.03em]">
                 Engineering <br className="hidden sm:inline" />
                 <span className="text-[#CBD5E1]">Without Compromise.</span>
               </h3>
               
-              <p className="text-[#F1F5F9] leading-relaxed text-base sm:text-lg max-w-xl mb-10 font-medium">
-                I'm <strong className="text-white font-extrabold">Kavin M M</strong>, an Electronics & Software Engineer. At WebFlair, our mission is clear: engineer custom CRM platforms, high-converting e-commerce & UI dashboards, intelligent Python AI automation agents, and scalable apps with MERN, PostgreSQL, Flutter, and React Native.
+              <p className="text-[#F1F5F9] leading-relaxed text-base sm:text-lg max-w-xl mb-10 font-normal">
+                I'm <strong className="text-white font-semibold">Kavin M M</strong>, an Electronics & Software Engineer. At WebFlair, our mission is clear: engineer custom CRM platforms, high-converting e-commerce & UI dashboards, intelligent Python AI automation agents, and scalable apps with MERN, PostgreSQL, Flutter, and React Native.
               </p>
             </div>
 

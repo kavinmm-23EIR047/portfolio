@@ -168,16 +168,16 @@ const WhyChooseUs = () => {
             transition={{ duration: 0.5 }}
           >
             {/* Pill Tag */}
-            <div className="inline-flex items-center gap-2 bg-white/15 text-white text-xs font-extrabold px-5 py-2 rounded-full tracking-widest mb-6 uppercase border border-white/20 backdrop-blur-md shadow-sm">
+            <div className="inline-flex items-center gap-2 bg-white/15 text-white text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase border border-white/20 backdrop-blur-md shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#CBD5E1] animate-pulse" />
               THE WEBFLAIR STANDARD
             </div>
 
-            <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-white leading-[1.12] tracking-tight">
+            <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-normal text-white leading-[1.12] tracking-[-0.03em]">
               Why Companies <span className="text-[#CBD5E1]">Choose Us</span>
             </h2>
 
-            <p className="mt-4 text-[#F1F5F9] text-base sm:text-lg lg:text-xl font-medium leading-relaxed max-w-2xl mx-auto">
+            <p className="mt-4 text-[#F1F5F9] text-base sm:text-lg lg:text-xl font-normal leading-relaxed max-w-2xl mx-auto">
               We merge aesthetic precision with bulletproof software engineering to help ambitious teams outpace the competition.
             </p>
           </motion.div>
@@ -234,11 +234,24 @@ const WhyChooseUs = () => {
               strokeLinecap="round"
             />
 
-            {/* Connector Terminal Nodes */}
+            {/* Connector Terminal Nodes + Simulated Signal Packets */}
             <circle cx="390" cy="140" r="4.5" fill="#FFFFFF" />
             <circle cx="810" cy="140" r="4.5" fill="#FFFFFF" />
             <circle cx="390" cy="440" r="4.5" fill="#FFFFFF" />
             <circle cx="810" cy="440" r="4.5" fill="#FFFFFF" />
+
+            <circle r="3.5" fill="#FFFFFF">
+              <animateMotion dur="2.6s" repeatCount="indefinite" path="M 520 270 C 470 270, 440 140, 390 140" />
+            </circle>
+            <circle r="3.5" fill="#FFFFFF">
+              <animateMotion dur="2.6s" begin="0.65s" repeatCount="indefinite" path="M 680 270 C 730 270, 760 140, 810 140" />
+            </circle>
+            <circle r="3.5" fill="#FFFFFF">
+              <animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M 520 310 C 470 310, 440 440, 390 440" />
+            </circle>
+            <circle r="3.5" fill="#FFFFFF">
+              <animateMotion dur="2.6s" begin="1.95s" repeatCount="indefinite" path="M 680 310 C 730 310, 760 440, 810 440" />
+            </circle>
           </svg>
 
           {/* Central 3D Isometric Platform */}
@@ -266,21 +279,21 @@ const WhyChooseUs = () => {
                       <div className="w-13 h-13 rounded-2xl bg-white text-[#0A4FE0] flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
                         <Icon size={22} />
                       </div>
-                      <span className="font-mono text-2xl font-black text-white/50 tracking-wider">
+                      <span className="font-mono text-2xl font-medium text-white/50 tracking-wider">
                         {feature.number}
                       </span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-3 tracking-tight group-hover:text-[#CBD5E1] transition-colors">
+                    <h3 className="text-xl sm:text-2xl font-medium text-white mb-3 tracking-tight group-hover:text-[#CBD5E1] transition-colors">
                       {feature.title}
                     </h3>
 
-                    <p className="text-sm text-[#F1F5F9] font-medium leading-relaxed mb-6">
+                    <p className="text-sm text-[#F1F5F9] font-normal leading-relaxed mb-6">
                       {feature.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#CBD5E1] pt-4 border-t border-white/15">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#CBD5E1] pt-4 border-t border-white/15">
                     <FaCheckCircle size={14} className="text-[#CBD5E1]" />
                     <span>Production Certified</span>
                   </div>
@@ -311,16 +324,16 @@ const WhyChooseUs = () => {
                     <div className="w-11 h-11 rounded-xl bg-white text-[#0A4FE0] flex items-center justify-center text-lg shadow-md">
                       <Icon size={18} />
                     </div>
-                    <span className="font-mono text-xl font-black text-white/50">
+                    <span className="font-mono text-xl font-medium text-white/50">
                       {feature.number}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-extrabold text-white mb-2 leading-tight">
+                  <h3 className="text-lg font-medium text-white mb-2 leading-tight">
                     {feature.title}
                   </h3>
 
-                  <p className="text-xs text-[#F1F5F9] font-medium leading-relaxed mb-5">
+                  <p className="text-xs text-[#F1F5F9] font-normal leading-relaxed mb-5">
                     {feature.description}
                   </p>
                 </div>
@@ -354,15 +367,15 @@ const WhyChooseUs = () => {
                 </div>
 
                 <div className="flex-1 min-w-0 text-left">
-                  <h3 className="text-sm font-extrabold text-white tracking-tight truncate">
+                  <h3 className="text-sm font-medium text-white tracking-tight truncate">
                     {feature.title}
                   </h3>
-                  <p className="text-[11px] text-[#CBD5E1] font-medium truncate mt-0.5">
+                  <p className="text-[11px] text-[#CBD5E1] font-normal truncate mt-0.5">
                     {feature.mobileDesc}
                   </p>
                 </div>
 
-                <div className="w-8 h-8 rounded-full bg-white/20 hover:bg-white hover:text-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer">
+                <div className="w-8 h-8 rounded-xl bg-white/20 hover:bg-white hover:text-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer">
                   <FaArrowRight size={11} />
                 </div>
               </motion.div>

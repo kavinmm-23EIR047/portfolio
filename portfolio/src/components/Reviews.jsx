@@ -138,32 +138,32 @@ const Reviews = () => {
 
         {/* Section Header */}
         <div className="text-center mb-16 flex flex-col items-center">
-          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-extrabold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#CBD5E1]">
+          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#CBD5E1]">
             <span className="w-2 h-2 rounded-full bg-[#0A4FE0]" />
             Verified Client Reviews
           </div>
           
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-[#0F172A] leading-tight tracking-tight">
+          <h2 className="text-4xl sm:text-5xl font-normal text-[#0F172A] leading-tight tracking-[-0.03em]">
             Trusted by Founders & Teams
           </h2>
           
-          <p className="text-base sm:text-lg text-[#64748B] font-medium mt-3 max-w-xl">
+          <p className="text-base sm:text-lg text-[#64748B] font-normal mt-3 max-w-xl">
             Real feedback from clients who partner with us for scalable software and digital growth.
           </p>
 
           {/* Rating Pill Bar */}
-          <div className="flex items-center justify-center gap-4 mt-8 bg-white py-3.5 px-8 rounded-full border border-[#CBD5E1] shadow-sm">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-8 bg-white py-3.5 px-6 sm:px-8 rounded-2xl border border-[#CBD5E1] shadow-sm">
             <img src={googleLogo} alt="Google" className="w-5 h-5 object-contain" />
-            <span className="text-xl font-black text-[#0F172A]">{avgRating}</span>
+            <span className="text-xl font-semibold text-[#0F172A] tabular-nums">{avgRating}</span>
             {renderStars(Number(avgRating))}
-            <span className="text-xs text-[#64748B] font-bold">({reviewList.length} Verified Reviews)</span>
+            <span className="text-xs text-[#64748B] font-medium">({reviewList.length} Verified Reviews)</span>
           </div>
 
           <a 
             href={COMPANY.reviewLink} 
             target="_blank" 
             rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs font-extrabold text-white bg-[#0A4FE0] hover:bg-[#0639A8] transition-all duration-200 shadow-md hover:scale-105"
+            className="btn-sharp mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold text-white bg-[#0A4FE0] hover:bg-[#0639A8] border border-[#0A4FE0] shadow-md"
           >
             + Write a Review
           </a>
@@ -191,11 +191,11 @@ const Reviews = () => {
                 <div>
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex gap-3.5 items-center">
-                      <div className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-extrabold bg-[#0A4FE0] text-white shadow-sm flex-shrink-0">
+                      <div className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-semibold bg-[#0A4FE0] text-white shadow-sm flex-shrink-0">
                         {getInitials(review.name)}
                       </div>
                       <div>
-                        <h4 className="text-sm font-extrabold text-[#0F172A] leading-tight flex items-center gap-1.5">
+                        <h4 className="text-sm font-semibold text-[#0F172A] leading-tight flex items-center gap-1.5">
                           {review.profileUrl ? (
                             <a href={review.profileUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#0A4FE0] transition-colors">
                               {review.name}

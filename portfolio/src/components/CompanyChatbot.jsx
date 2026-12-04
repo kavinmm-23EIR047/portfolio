@@ -31,20 +31,78 @@ import {
 } from "lucide-react";
 import { FaWhatsapp, FaRobot, FaRocket, FaChartLine, FaBolt, FaMobileAlt, FaPhoneAlt, FaFileAlt } from "react-icons/fa";
 
-const AIRobotAvatar = ({ className = "w-5 h-5 text-white" }) => (
-  <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <line x1="50" y1="10" x2="50" y2="24" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-    <circle cx="50" cy="8" r="4" fill="#38BDF8" />
-    <rect x="16" y="42" width="8" height="16" rx="4" fill="currentColor" opacity="0.85" />
-    <rect x="76" y="42" width="8" height="16" rx="4" fill="currentColor" opacity="0.85" />
-    <rect x="22" y="22" width="56" height="56" rx="20" fill="currentColor" />
-    <rect x="28" y="34" width="44" height="30" rx="12" fill="#090D1A" />
-    <circle cx="41" cy="49" r="4.5" fill="#38BDF8" />
-    <circle cx="59" cy="49" r="4.5" fill="#38BDF8" />
-    <line x1="36" y1="41" x2="46" y2="41" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
-    <line x1="54" y1="41" x2="64" y2="41" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M43 57 Q50 62 57 57" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-    <path d="M38 78 H62 L58 88 H42 Z" fill="currentColor" opacity="0.9" />
+const AIRobotAvatar = ({ className = "w-6 h-6" }) => (
+  <svg
+    viewBox="14 0 212 260"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={`${className} -rotate-3`}
+    aria-hidden="true"
+  >
+    {/* Antenna */}
+    <line x1="120" y1="18" x2="120" y2="38" stroke="#93C5FD" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="120" cy="14" r="10" fill="#4DA8FF" stroke="#FFFFFF" strokeWidth="2.5" />
+
+    {/* Head */}
+    <rect x="55" y="38" width="130" height="100" rx="36" fill="#E2E8F0" />
+    <rect x="78" y="64" width="84" height="54" rx="20" fill="#0A4FE0" />
+    <Motion.circle
+      cx="105"
+      cy="91"
+      r="7.5"
+      fill="#4DA8FF"
+      animate={{ scaleY: [1, 0.12, 1] }}
+      transition={{ duration: 3.4, repeat: Infinity, repeatDelay: 1.8, ease: "easeInOut" }}
+    />
+    <Motion.circle
+      cx="135"
+      cy="91"
+      r="7.5"
+      fill="#4DA8FF"
+      animate={{ scaleY: [1, 0.12, 1] }}
+      transition={{ duration: 3.4, repeat: Infinity, repeatDelay: 1.8, ease: "easeInOut" }}
+    />
+    {/* Ears */}
+    <circle cx="50" cy="88" r="13" fill="#F1F5F9" />
+    <circle cx="190" cy="88" r="13" fill="#F1F5F9" />
+
+    {/* Body */}
+    <path
+      d="M70 150 h100 a26 26 0 0 1 26 26 v40 a26 26 0 0 1 -26 26 H70 a26 26 0 0 1 -26 -26 v-40 a26 26 0 0 1 26 -26 Z"
+      fill="#F1F5F9"
+      stroke="#0639A8"
+      strokeWidth="5"
+    />
+    <rect x="100" y="178" width="40" height="40" rx="14" fill="#0A4FE0" />
+    <path
+      d="M112 198 l8 8 16 -18"
+      stroke="#FFFFFF"
+      strokeWidth="5"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+
+    {/* Waving arm */}
+    <Motion.path
+      d="M170 178 q34 4 46 -10"
+      stroke="#93C5FD"
+      strokeWidth="9"
+      fill="none"
+      strokeLinecap="round"
+      animate={{ rotate: [0, 6, 0] }}
+      style={{ originX: "170px", originY: "178px" }}
+      transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+    />
+    <circle cx="216" cy="168" r="10" fill="#4DA8FF" stroke="#FFFFFF" strokeWidth="2.5" />
+
+    {/* Other arm */}
+    <path d="M70 178 q-30 6 -38 28" stroke="#93C5FD" strokeWidth="9" fill="none" strokeLinecap="round" />
+    <circle cx="32" cy="206" r="10" fill="#4DA8FF" stroke="#FFFFFF" strokeWidth="2.5" />
+
+    {/* Legs */}
+    <rect x="84" y="232" width="16" height="22" rx="8" fill="#0639A8" stroke="#93C5FD" strokeWidth="2" />
+    <rect x="140" y="232" width="16" height="22" rx="8" fill="#0639A8" stroke="#93C5FD" strokeWidth="2" />
   </svg>
 );
 
@@ -818,34 +876,34 @@ const CompanyChatbot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 15, scale: 0.95 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed bottom-[4.8rem] right-3 left-3 sm:left-auto sm:right-0 sm:bottom-[4.5rem] w-auto sm:w-[400px] max-w-[calc(100vw-1.5rem)] h-[min(580px,calc(100vh-6.5rem))] bg-white rounded-[1.8rem] shadow-[0_25px_65px_-10px_rgba(10,79,224,0.3)] border border-[#CBD5E1] flex flex-col overflow-hidden"
+            className="fixed bottom-[4.8rem] right-3 left-3 sm:left-auto sm:right-0 sm:bottom-[4.5rem] w-auto sm:w-[430px] max-w-[calc(100vw-1.5rem)] h-[min(590px,calc(100vh-6.5rem))] bg-white rounded-2xl shadow-[0_25px_65px_-10px_rgba(10,79,224,0.3)] border border-[#CBD5E1] flex flex-col overflow-hidden"
           >
             {/* WINDOW HEADER */}
-            <header className="bg-gradient-to-r from-[#0639A8] via-[#0A4FE0] to-[#1E6BFF] text-white px-4 py-3.5 flex items-center justify-between flex-shrink-0 shadow-md">
-              <div className="flex items-center gap-3">
-                <div className="relative w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30">
-                  <AIRobotAvatar className="w-6 h-6 text-white" />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-white animate-pulse" />
+            <header className="bg-gradient-to-r from-[#0639A8] via-[#0A4FE0] to-[#1E6BFF] text-white px-3.5 py-3 flex items-center justify-between gap-2.5 flex-shrink-0 shadow-md">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="relative w-9 h-9 rounded-[10px] bg-white/20 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30 flex-shrink-0">
+                  <AIRobotAvatar className="w-7 h-7" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#10B981] border-2 border-white animate-pulse" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
-                    WebFlair AI Lead Agent
-                    <BrainCircuit size={15} className="text-white" />
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-[13px] font-medium tracking-tight text-white flex items-center gap-1.5 leading-tight">
+                    <span className="truncate">WebFlair AI Lead Agent</span>
+                    <BrainCircuit size={14} className="text-[#93C5FD] flex-shrink-0" />
                   </h3>
-                  <p className="text-[10px] font-mono text-[#DBEAFE] font-medium">
-                    Online • Mindset Analyzer & WhatsApp Lead Bot
+                  <p className="text-[10px] font-normal text-[#DBEAFE] truncate mt-0.5 leading-tight">
+                    Online • AI &amp; WhatsApp Lead Bot
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 flex-shrink-0">
                 <label className="sr-only" htmlFor="webflair-chat-language">Choose chat language</label>
                 <select
                   id="webflair-chat-language"
                   value={languageCode}
                   onChange={(event) => changeLanguage(event.target.value)}
                   aria-label="Choose chat language"
-                  className="max-w-[100px] rounded-lg border border-white/30 bg-[#0A4FE0] px-2 py-2 text-[11px] font-bold text-white outline-none focus:ring-2 focus:ring-white"
+                  className="max-w-[82px] rounded-[8px] border border-white/30 bg-[#0A4FE0] px-1.5 py-1.5 text-[11px] font-bold text-white outline-none focus:ring-2 focus:ring-white cursor-pointer"
                 >
                   {Object.entries(chatLanguages).map(([code, option]) => (
                     <option key={code} value={code} className="bg-white text-slate-900">{option.label}</option>
@@ -857,25 +915,25 @@ const CompanyChatbot = () => {
                   aria-label={voiceRepliesOn ? language.voiceToggleOff : language.voiceToggleOn}
                   aria-pressed={voiceRepliesOn}
                   title={voiceRepliesOn ? language.voiceToggleOff : language.voiceToggleOn}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                  className={`flex h-7 w-7 items-center justify-center rounded-[8px] transition-colors cursor-pointer ${
                     voiceRepliesOn ? "bg-white text-blue-700" : "bg-white/20 text-white hover:bg-white/35"
                   }`}
                 >
-                  <Volume2 size={15} />
+                  <Volume2 size={14} />
                 </button>
                 <button
                   onClick={handleResetChat}
                   title="Reset Conversation"
-                  className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-[8px] bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <RefreshCw size={13} className="text-white" />
                 </button>
                 <button
                   onClick={() => setOpen(false)}
-                  className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-[8px] bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-colors cursor-pointer"
                   aria-label="Close Assistant"
                 >
-                  <X size={16} className="text-white" />
+                  <X size={15} className="text-white" />
                 </button>
               </div>
             </header>
@@ -898,8 +956,8 @@ const CompanyChatbot = () => {
                     }`}
                   >
                     {msg.role === "agent" && (
-                      <div className="w-8 h-8 rounded-xl bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0 text-xs shadow-md border border-white/20 mt-0.5">
-                        <AIRobotAvatar className="w-5 h-5 text-white" />
+                      <div className="w-8 h-8 rounded-[10px] bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0 text-xs shadow-md border border-white/20 mt-0.5">
+                        <AIRobotAvatar className="w-6 h-6" />
                       </div>
                     )}
 
@@ -937,7 +995,7 @@ const CompanyChatbot = () => {
                           onClick={() => speakMessage(msg.text)}
                           title={`Play message in ${language.label}`}
                           aria-label={`Play message in ${language.label}`}
-                          className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold text-[#0A4FE0] hover:bg-[#EFF6FF]"
+                          className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-[#0A4FE0] hover:bg-[#EFF6FF]"
                         >
                           <Volume2 size={12} />
                           {language.label}
@@ -951,10 +1009,10 @@ const CompanyChatbot = () => {
                             <button
                               key={cIdx}
                               onClick={() => handleSend(cap)}
-                              className="w-full text-left px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#CBD5E1] hover:border-[#0A4FE0] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-between"
+                              className="w-full text-left px-3 py-2 rounded-[10px] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#CBD5E1] hover:border-[#0A4FE0] text-[11px] font-medium transition-all cursor-pointer flex items-center justify-between gap-2"
                             >
                               <span>{capabilityLabels[cIdx]}</span>
-                              <span className="w-5 h-5 rounded-full bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0">
+                              <span className="w-5 h-5 rounded-[6px] bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0">
                                 <ArrowRight size={11} className="text-white" />
                               </span>
                             </button>
@@ -969,10 +1027,10 @@ const CompanyChatbot = () => {
                             <button
                               key={bIdx}
                               onClick={() => handleSend(bud)}
-                              className="w-full text-left px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#CBD5E1] hover:border-[#0A4FE0] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-between"
+                              className="w-full text-left px-3 py-2 rounded-[10px] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#CBD5E1] hover:border-[#0A4FE0] text-[11px] font-medium transition-all cursor-pointer flex items-center justify-between gap-2"
                             >
                               <span>{budgetLabels[bIdx]}</span>
-                              <span className="w-5 h-5 rounded-full bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0">
+                              <span className="w-5 h-5 rounded-[6px] bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0">
                                 <ArrowRight size={11} className="text-white" />
                               </span>
                             </button>
@@ -986,7 +1044,7 @@ const CompanyChatbot = () => {
                           href={msg.whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition-all cursor-pointer"
+                          className="btn-sharp mt-3 inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold px-4 py-2.5 rounded-[10px] text-xs shadow-md cursor-pointer"
                         >
                           <FaWhatsapp size={17} />
                           <span>Open WhatsApp Chat Now</span>
@@ -1000,8 +1058,8 @@ const CompanyChatbot = () => {
               {/* AI THINKING LOADING ANIMATION */}
               {isThinking && (
                 <div className="flex items-center gap-2 text-[#0A4FE0]">
-                  <div className="w-8 h-8 rounded-xl bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0 shadow-md border border-white/20">
-                    <AIRobotAvatar className="w-5 h-5 text-white" />
+                  <div className="w-8 h-8 rounded-[10px] bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0 shadow-md border border-white/20">
+                    <AIRobotAvatar className="w-6 h-6" />
                   </div>
                   <div className="bg-white border border-[#CBD5E1] px-4 py-2.5 rounded-2xl text-xs font-bold text-[#0A4FE0] flex items-center gap-2 shadow-xs">
                     <Loader2 size={14} className="animate-spin text-[#0A4FE0]" />
@@ -1026,7 +1084,7 @@ const CompanyChatbot = () => {
                         || starter.query;
                       handleSend(localizedKeyword);
                     }}
-                    className="flex-shrink-0 px-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#E2E8F0] hover:border-[#BFDBFE] text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2"
+                    className="flex-shrink-0 px-3 py-1.5 rounded-[10px] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#E2E8F0] hover:border-[#BFDBFE] text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-2"
                   >
                     <span className="w-4 h-4 rounded-full bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0">
                       <SIcon size={10} className="text-white" />
@@ -1037,14 +1095,14 @@ const CompanyChatbot = () => {
               })}
             </div>
 
-            <div className="border-t border-[#F1F5F9] bg-white px-3 pt-2 text-[10px] text-slate-500">
+            <div className="border-t border-[#F1F5F9] bg-white px-3.5 py-2 text-[10px] text-slate-500 leading-snug">
               {voiceError ? (
                 <p role="alert" className="font-semibold text-rose-600">{voiceError}</p>
               ) : (
                 <>
                   <p className="font-medium">{isListening ? language.listening : language.voiceHint}</p>
                   {interimTranscript && <p className="mt-0.5 text-blue-700">{interimTranscript}</p>}
-                  <p className="mt-0.5 text-[9px]">{language.voiceDisclosure}</p>
+                  <p className="mt-0.5 text-[9px] text-slate-400">{language.voiceDisclosure}</p>
                 </>
               )}
             </div>
@@ -1070,14 +1128,14 @@ const CompanyChatbot = () => {
                     ? language.notesPlaceholder
                     : language.placeholder
                 }
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#0A4FE0] focus:bg-white outline-none text-xs text-[#0F172A] font-medium placeholder-[#94A3B8]"
+                className="flex-1 min-w-0 px-3.5 py-2.5 rounded-[10px] bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#0A4FE0] focus:bg-white outline-none text-xs text-[#0F172A] font-medium placeholder-[#94A3B8]"
               />
               <button
                 type="button"
                 onClick={isListening ? () => recognitionRef.current?.stop() : startVoiceInput}
                 title={isListening ? "Stop voice input" : "Speak your message"}
                 aria-label={isListening ? "Stop voice input" : "Speak your message"}
-                className={`h-10 w-10 flex-shrink-0 rounded-full flex items-center justify-center transition-colors ${
+                className={`h-10 w-10 flex-shrink-0 rounded-[10px] flex items-center justify-center transition-colors cursor-pointer ${
                   isListening ? "animate-pulse bg-rose-600 text-white" : "bg-[#EFF6FF] text-[#0A4FE0] hover:bg-[#DBEAFE]"
                 }`}
               >
@@ -1086,7 +1144,7 @@ const CompanyChatbot = () => {
               <button
                 type="submit"
                 disabled={!input.trim() && step !== 3 && step !== 4 && step !== 5}
-                className="px-4 py-2.5 rounded-xl bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer flex-shrink-0 disabled:opacity-40"
+                className="btn-sharp px-4 py-2.5 rounded-[10px] bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer flex-shrink-0 disabled:opacity-40"
               >
                 <span>{step === 5 ? language.submit : language.send}</span>
                 <Send size={14} />
@@ -1099,14 +1157,14 @@ const CompanyChatbot = () => {
       {/* FLOATING CHAT LAUNCHER BUTTON */}
       <button
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2.5 bg-[#0A4FE0] hover:bg-[#0639A8] text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-full shadow-[0_12px_30px_rgba(10,79,224,0.4)] border border-white/30 transition-all duration-300 hover:scale-105 cursor-pointer"
+        className="btn-sharp flex items-center gap-2.5 bg-[#0A4FE0] hover:bg-[#0639A8] text-white px-3.5 py-3 sm:px-4 sm:py-3 rounded-[12px] shadow-[0_12px_30px_rgba(10,79,224,0.4)] border border-white/30 cursor-pointer"
         aria-label="Open WebFlair AI Assistant"
       >
         <div className="relative flex items-center justify-center">
-          <AIRobotAvatar className="w-6 h-6 text-white" />
+          <AIRobotAvatar className="w-7 h-7" />
           <Sparkles size={12} className="absolute -top-1.5 -right-1.5 text-amber-300 fill-amber-300 animate-pulse" />
         </div>
-        <span className="text-xs sm:text-sm font-extrabold tracking-wide text-white hidden xs:inline">
+        <span className="text-xs sm:text-sm font-semibold tracking-tight text-white hidden sm:inline">
           {open ? "Close Assistant" : "Ask WebFlair AI"}
         </span>
       </button>

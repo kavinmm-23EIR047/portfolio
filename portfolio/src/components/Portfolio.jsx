@@ -21,6 +21,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import OptimizedImage from "./OptimizedImage";
+import fallbackProjects from "../data/fallbackProjects";
 
 const hasImage = (img) => typeof img === "string" && img.trim().length > 0;
 
@@ -30,7 +31,7 @@ const hasImage = (img) => typeof img === "string" && img.trim().length > 0;
 const LegacyPortfolio = ({ headingAs = "h2" }) => {
   const SectionHeading = headingAs;
   const [activeFilter, setActiveFilter] = useState("all");
-  const [projectList, setProjectList] = useState([]);
+  const [projectList, setProjectList] = useState(fallbackProjects);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const sliderRef = useRef(null);
@@ -57,7 +58,7 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
           throw new Error("The projects API returned an invalid response.");
         }
 
-        setProjectList(data);
+        setProjectList(data.length > 0 ? data : fallbackProjects);
       } catch (error) {
         if (error.name !== "AbortError") {
           setLoadError(error.message || "Unable to load projects.");
@@ -198,35 +199,40 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
             transition={{ duration: 0.5 }}
           >
             {/* Featured Tag */}
-            <div className="inline-flex items-center gap-2 bg-[#0040BD]/75 text-white text-[10px] sm:text-[11px] font-extrabold px-4 sm:px-5 py-1.5 sm:py-2 rounded-full tracking-widest mb-4 sm:mb-6 uppercase border border-white/20 backdrop-blur-md shadow-sm">
+            <div className="inline-flex items-center gap-2 bg-[#0040BD]/75 text-white text-[10px] sm:text-[11px] font-semibold px-4 sm:px-5 py-1.5 sm:py-2 rounded-full tracking-widest mb-4 sm:mb-6 uppercase border border-white/20 backdrop-blur-md shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               FEATURED CASE STUDIES
             </div>
 
-            <SectionHeading className="text-3xl sm:text-5xl lg:text-[56px] font-black text-white leading-[1.1] tracking-tight mb-3 sm:mb-4">
+            <SectionHeading className="text-3xl sm:text-5xl lg:text-[56px] font-normal text-white leading-[1.1] tracking-[-0.03em] mb-3 sm:mb-4">
               Selected Client Projects
             </SectionHeading>
 
-            <p className="text-white/80 text-xs sm:text-base lg:text-lg font-medium leading-relaxed max-w-2xl mx-auto">
+            <p className="text-white/80 text-xs sm:text-base lg:text-lg font-normal leading-relaxed max-w-2xl mx-auto">
               Explore our track record of shipping fast, scalable CRM systems, UI dashboards, e-commerce stores, and AI automations.
             </p>
+              {loadError && (
+                <p role="status" className="mt-3 text-xs text-white/70">
+                  Live project data is unavailable; showing saved projects.
+                </p>
+              )}
           </motion.div>
         </div>
 
         {/* =========================================================================
             CATEGORY FILTER CAPSULES WITH ICONS
             ========================================================================= */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-12 px-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8 sm:mb-12 px-2">
           {filterCategories.map((category) => {
             const isActive = activeFilter === category;
             return (
               <button
                 key={category}
                 onClick={() => setActiveFilter(category)}
-                className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-bold transition-all duration-300 cursor-pointer ${
+                className={`relative inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-[10px] text-[11px] sm:text-xs font-medium transition-all duration-200 cursor-pointer border ${
                   isActive
-                    ? "bg-white text-[#0057FF] shadow-lg scale-105"
-                    : "bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md"
+                    ? "bg-white text-[#0057FF] border-white shadow-lg"
+                    : "bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md"
                 }`}
               >
                 <FiGrid size={13} className={isActive ? "text-[#0057FF]" : "text-white"} />
@@ -245,12 +251,12 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Circular Navigation Arrow Buttons */}
+          {/* Sharp Navigation Arrow Buttons */}
           {totalCount > 1 && (
             <>
               <button
                 onClick={goPrev}
-                className="absolute left-1 sm:left-4 md:left-8 lg:left-12 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-[#0047D4]/90 hover:bg-[#0039A8] backdrop-blur-xl border border-white/40 flex items-center justify-center text-white transition-all duration-300 hover:scale-110 shadow-[0_10px_30px_rgba(0,0,0,0.4)] cursor-pointer group"
+                className="absolute left-1 sm:left-4 md:left-8 lg:left-12 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-[10px] bg-[#0047D4]/90 hover:bg-[#0039A8] backdrop-blur-xl border border-white/40 flex items-center justify-center text-white transition-all duration-200 hover:scale-105 shadow-[0_10px_30px_rgba(0,0,0,0.4)] cursor-pointer group"
                 aria-label="Previous Project"
               >
                 <FiChevronLeft size={22} strokeWidth={2.5} className="group-hover:-translate-x-0.5 transition-transform" />
@@ -258,7 +264,7 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
 
               <button
                 onClick={goNext}
-                className="absolute right-1 sm:right-4 md:right-8 lg:right-12 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-[#0047D4]/90 hover:bg-[#0039A8] backdrop-blur-xl border border-white/40 flex items-center justify-center text-white transition-all duration-300 hover:scale-110 shadow-[0_10px_30px_rgba(0,0,0,0.4)] cursor-pointer group"
+                className="absolute right-1 sm:right-4 md:right-8 lg:right-12 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-[10px] bg-[#0047D4]/90 hover:bg-[#0039A8] backdrop-blur-xl border border-white/40 flex items-center justify-center text-white transition-all duration-200 hover:scale-105 shadow-[0_10px_30px_rgba(0,0,0,0.4)] cursor-pointer group"
                 aria-label="Next Project"
               >
                 <FiChevronRight size={22} strokeWidth={2.5} className="group-hover:translate-x-0.5 transition-transform" />
@@ -409,9 +415,9 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
 
                             <div className="ml-auto flex items-center gap-2">
                               <motion.div
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className="bg-white text-[#0057FF] group-hover:bg-[#0047D4] group-hover:text-white border-2 border-white px-3.5 sm:px-6 py-1.5 sm:py-2.5 rounded-full font-extrabold text-[10px] xs:text-xs sm:text-sm shadow-2xl flex items-center gap-1.5 sm:gap-2 transition-all duration-300 whitespace-nowrap"
+                                whileHover={{ y: -1.5 }}
+                                whileTap={{ scale: 0.97 }}
+                                className="btn-sharp bg-white text-[#0057FF] group-hover:bg-[#0047D4] group-hover:text-white border border-white px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-xl font-semibold text-[10px] xs:text-xs sm:text-sm shadow-2xl flex items-center gap-1.5 sm:gap-2 transition-all duration-200 whitespace-nowrap"
                               >
                                 <span>Visit Live Site</span>
                                 <FiArrowRight size={13} strokeWidth={2.5} className="group-hover:translate-x-1 transition-transform" />
@@ -524,7 +530,7 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
                 ))}
               </div>
 
-              <span className="text-xs sm:text-base font-mono font-bold text-white/90 tracking-widest">
+              <span className="text-xs sm:text-base font-mono font-medium text-white/90 tracking-widest tabular-nums">
                 — {formattedActiveNum} / {formattedTotalNum}
               </span>
             </div>
@@ -543,17 +549,17 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
                 transition={{ duration: 0.35 }}
                 className="text-center mt-6 sm:mt-10 max-w-3xl mx-auto px-3"
               >
-                <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-extrabold text-[#FDE047] tracking-widest uppercase mb-2 sm:mb-3">
+                <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-semibold text-[#FDE047] tracking-widest uppercase mb-2 sm:mb-3">
                   <span>{activeProject.category}</span>
                 </div>
 
                 {/* Project Title */}
-                <h3 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight mb-2 sm:mb-4">
+                <h3 className="text-2xl sm:text-4xl lg:text-5xl font-normal text-white tracking-[-0.03em] leading-tight mb-2 sm:mb-4">
                   {activeProject.title}
                 </h3>
 
                 {/* Description */}
-                <p className="text-white/85 text-xs sm:text-base lg:text-lg font-medium leading-relaxed mb-6 sm:mb-8 max-w-2xl mx-auto">
+                <p className="text-white/85 text-xs sm:text-base lg:text-lg font-normal leading-relaxed mb-6 sm:mb-8 max-w-2xl mx-auto">
                   {activeProject.description}
                 </p>
 
@@ -563,7 +569,7 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
                       href={activeProject.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 sm:gap-2.5 bg-white text-[#0057FF] hover:bg-[#F1F5F9] font-extrabold text-xs sm:text-base px-8 sm:px-10 py-3.5 sm:py-4 rounded-full shadow-[0_15px_35px_-5px_rgba(0,0,0,0.3)] transition-all duration-300 hover:scale-105 group cursor-pointer"
+                      className="btn-sharp inline-flex items-center gap-2 sm:gap-2.5 bg-white text-[#0057FF] hover:bg-[#F1F5F9] font-semibold text-xs sm:text-base px-7 sm:px-9 py-3.5 sm:py-4 rounded-xl border border-white/80 shadow-[0_15px_35px_-5px_rgba(0,0,0,0.3)] group cursor-pointer"
                     >
                       <span>Open Live Website</span>
                       <FiArrowRight
@@ -576,7 +582,7 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
 
                   <Link
                     to="/support"
-                    className="inline-flex items-center gap-2 text-white hover:text-white bg-white/10 hover:bg-white/20 border border-white/30 font-bold text-xs sm:text-base px-7 sm:px-8 py-3.5 sm:py-4 rounded-full backdrop-blur-md transition-all duration-300 hover:scale-105"
+                    className="btn-sharp inline-flex items-center gap-2 text-white hover:text-white bg-white/10 hover:bg-white/20 border border-white/35 font-medium text-xs sm:text-base px-7 sm:px-8 py-3.5 sm:py-4 rounded-xl backdrop-blur-md"
                   >
                     <span>Request Similar Project</span>
                     <ArrowUpRight size={16} />

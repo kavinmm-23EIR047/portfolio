@@ -75,4 +75,18 @@ export default defineConfig({
       "@": path.resolve(projectRoot, "src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react-vendor";
+          if (/[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return "motion";
+          if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return "lucide";
+          if (/[\\/]node_modules[\\/](swiper|@swiper)[\\/]/.test(id)) return "swiper";
+          if (/[\\/]node_modules[\\/](three|@react-three)[\\/]/.test(id)) return "three";
+        },
+      },
+    },
+  },
 });

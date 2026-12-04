@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import * as FaIcons from "react-icons/fa";
+import { Building2 } from "lucide-react";
 import { getOptimizedImageUrl } from "./OptimizedImage";
 
 const fallbackPartners = [
@@ -29,6 +29,13 @@ const fallbackPartners = [
   },
 ];
 
+const isImageIcon = (icon) =>
+  typeof icon === "string" &&
+  (icon.startsWith("http://") ||
+    icon.startsWith("https://") ||
+    icon.startsWith("/") ||
+    icon.startsWith("data:"));
+
 const TrustedPartners = () => {
   const [partners, setPartners] = useState([]);
 
@@ -53,11 +60,11 @@ const TrustedPartners = () => {
         
         {/* HEADER WITH BLUE BACKGROUND & HIGH CONTRAST BADGE */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold text-white uppercase tracking-widest mb-2 bg-white/15 px-4 py-1.5 rounded-full border border-white/25 shadow-xs backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-white uppercase tracking-widest mb-2 bg-white/15 px-4 py-1.5 rounded-full border border-white/25 shadow-xs backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
             PROVEN CLIENT PARTNERSHIPS
           </div>
-          <h3 className="text-sm sm:text-base md:text-lg font-black tracking-widest uppercase text-white">
+          <h3 className="text-sm sm:text-base md:text-lg font-medium tracking-widest uppercase text-white">
             TRUSTED BY INDUSTRY LEADERS & INNOVATIVE COMPANIES
           </h3>
         </div>
@@ -70,14 +77,7 @@ const TrustedPartners = () => {
 
           <div className="marquee-content flex items-center whitespace-nowrap gap-4 sm:gap-6">
             {[...displayList, ...displayList, ...displayList, ...displayList].map((partner, idx) => {
-              const isImageUrl =
-                partner.icon &&
-                (partner.icon.startsWith("http://") ||
-                  partner.icon.startsWith("https://") ||
-                  partner.icon.startsWith("/") ||
-                  partner.icon.startsWith("data:"));
-
-              const IconComponent = FaIcons[partner.icon] || FaIcons.FaBuilding;
+              const isImageUrl = isImageIcon(partner.icon);
 
               return (
                 <div
@@ -97,7 +97,7 @@ const TrustedPartners = () => {
                   ) : (
                     <div className="flex items-center gap-3 text-white group-hover:text-[#0A4FE0] transition-colors duration-300">
                       <div className="text-xl sm:text-2xl text-white group-hover:text-[#0A4FE0]">
-                        <IconComponent />
+                        <Building2 />
                       </div>
                       <span className="font-extrabold text-xs sm:text-sm tracking-tight text-white group-hover:text-[#0A4FE0]">
                         {partner.name}

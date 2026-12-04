@@ -51,29 +51,29 @@ const FAQ = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-extrabold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm">
+            <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#0A4FE0]" />
               Frequently Asked Questions
             </div>
 
-            <h2 className="text-4xl sm:text-5xl font-extrabold text-[#0F172A] leading-[1.12] tracking-tight mb-5">
+            <h2 className="text-4xl sm:text-5xl font-normal text-[#0F172A] leading-[1.12] tracking-[-0.03em] mb-5">
               Got Questions? <br />
               <span className="text-[#0A4FE0]">We've Got Answers.</span>
             </h2>
 
-            <p className="text-[#64748B] text-lg font-medium leading-relaxed mb-8">
+            <p className="text-[#64748B] text-lg font-normal leading-relaxed mb-8">
               Everything you need to know about our engineering standards, delivery timelines, pricing structure, and ongoing support.
             </p>
 
             <div className="bg-white rounded-[2.5rem] p-7 shadow-[0_15px_40px_-15px_rgba(15,23,42,0.07)]">
-              <p className="text-base font-extrabold text-[#0F172A] mb-1">Still have questions?</p>
-              <p className="text-sm text-[#64748B] mb-5 font-medium">Our team is available 24/7 to discuss your project requirements.</p>
+              <p className="text-base font-semibold text-[#0F172A] mb-1">Still have questions?</p>
+              <p className="text-sm text-[#64748B] mb-5 font-normal">Our team is available 24/7 to discuss your project requirements.</p>
               <Link
                 to="/support"
-                className="inline-flex items-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-extrabold text-sm px-6 py-3.5 rounded-full shadow-md transition-all duration-200 hover:scale-105"
+                className="btn-sharp group inline-flex items-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-[#0A4FE0] shadow-md"
               >
                 <span>Contact Our Team</span>
-                <FaArrowRight size={12} />
+                <FaArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </div>
           </motion.div>
@@ -102,7 +102,7 @@ const FAQ = () => {
                   aria-expanded={isOpen}
                 >
                   <span
-                    className={`text-lg sm:text-xl font-extrabold pr-6 transition-colors duration-200 ${
+                    className={`text-lg sm:text-xl font-medium pr-6 transition-colors duration-200 ${
                       isOpen ? "text-[#0A4FE0]" : "text-[#0F172A]"
                     }`}
                   >
@@ -110,7 +110,7 @@ const FAQ = () => {
                   </span>
                   
                   <div
-                    className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
+                    className={`flex-shrink-0 w-10 h-10 rounded-[10px] flex items-center justify-center transition-all duration-300 ${
                       isOpen
                         ? "bg-[#0A4FE0] text-white rotate-180 shadow-md"
                         : "bg-[#F1F5F9] text-[#64748B]"
@@ -128,7 +128,7 @@ const FAQ = () => {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.25, ease: "easeInOut" }}
                     >
-                      <div className="px-6 sm:px-8 pb-7 text-base font-medium text-[#64748B] leading-relaxed border-t border-[#F1F5F9] pt-4">
+                      <div className="px-6 sm:px-8 pb-7 text-base font-normal text-[#64748B] leading-relaxed border-t border-[#F1F5F9] pt-4">
                         {faq.answer}
                       </div>
                     </motion.div>

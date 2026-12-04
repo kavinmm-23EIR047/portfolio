@@ -67,16 +67,16 @@ const Contact = ({ headingAs = "h2" }) => {
       <div className="max-w-5xl mx-auto relative z-10">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-extrabold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#CBD5E1]">
+          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#CBD5E1]">
             <span className="w-2 h-2 rounded-full bg-[#0A4FE0]" />
             Direct WhatsApp Enquiry
           </div>
 
-          <SectionHeading className="text-4xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+          <SectionHeading className="text-4xl sm:text-5xl font-normal text-[#0F172A] tracking-[-0.03em] leading-tight">
             Start Your Project with <span className="text-[#0A4FE0]">WebFlair</span>
           </SectionHeading>
 
-          <p className="mt-4 text-[#64748B] text-lg font-medium max-w-2xl mx-auto">
+          <p className="mt-4 text-[#64748B] text-lg font-normal max-w-2xl mx-auto">
             Fill out your project details below to automatically open WhatsApp and chat directly with Founder Kavin M M.
           </p>
         </div>
@@ -94,13 +94,13 @@ const Contact = ({ headingAs = "h2" }) => {
             <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none" />
 
             <div className="relative z-10">
-              <span className="text-xs uppercase font-extrabold tracking-widest text-[#CBD5E1] mb-2 block">
+              <span className="text-xs uppercase font-semibold tracking-widest text-[#CBD5E1] mb-2 block">
                 Direct Communication
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold mb-4 tracking-tight">
+              <h3 className="text-2xl sm:text-3xl font-normal mb-4 tracking-[-0.03em]">
                 Contact Details
               </h3>
-              <p className="text-[#CBD5E1] text-sm font-medium leading-relaxed mb-8">
+              <p className="text-[#CBD5E1] text-sm font-normal leading-relaxed mb-8">
                 Reach out directly via WhatsApp or phone. We provide immediate technical analysis and scope planning.
               </p>
 
@@ -153,7 +153,7 @@ const Contact = ({ headingAs = "h2" }) => {
                 href="https://wa.me/919600732162?text=Hi%20AK%20WebFlair%20Technologies%2C%20I%20want%20to%20enquire%20about%20a%20project."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-extrabold text-sm transition-all duration-200 shadow-md hover:scale-105 cursor-pointer"
+                className="btn-sharp inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-sm shadow-md cursor-pointer"
               >
                 <FaWhatsapp size={20} /> Open Direct WhatsApp
               </a>
@@ -165,53 +165,53 @@ const Contact = ({ headingAs = "h2" }) => {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0F172A] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Your Name *
                   </label>
                   <input
                     {...register("name", { required: true })}
                     placeholder="e.g. John Doe"
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-medium placeholder-[#94A3B8] focus:outline-none focus:border-[#0A4FE0] transition"
+                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-normal placeholder-[#94A3B8] focus:outline-none focus:border-[#0A4FE0] transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0F172A] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Email Address
                   </label>
                   <input
                     {...register("email")}
                     type="email"
                     placeholder="john@example.com"
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-medium placeholder-[#94A3B8] focus:outline-none focus:border-[#0A4FE0] transition"
+                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-normal placeholder-[#94A3B8] focus:outline-none focus:border-[#0A4FE0] transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0F172A] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F172A] mb-1.5">
                   Phone Number *
                 </label>
                 <input
                   {...register("phone", { required: true })}
                   placeholder="+91 96007 32162"
-                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-medium placeholder-[#94A3B8] focus:outline-none focus:border-[#0A4FE0] transition"
+                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-normal placeholder-[#94A3B8] focus:outline-none focus:border-[#0A4FE0] transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0F172A] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F172A] mb-1.5">
                   Project Scope & Details *
                 </label>
                 <textarea
                   {...register("comment", { required: true })}
                   rows={4}
                   placeholder="Describe your CRM, E-Commerce, AI Agent, or Mobile App requirements..."
-                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-medium placeholder-[#94A3B8] resize-none focus:outline-none focus:border-[#0A4FE0] transition"
+                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl px-4 py-3 text-sm text-[#0F172A] font-normal placeholder-[#94A3B8] resize-none focus:outline-none focus:border-[#0A4FE0] transition"
                 />
               </div>
 
               {status && (
-                <div className="p-4 rounded-2xl text-xs font-bold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
+                <div className="p-4 rounded-2xl text-xs font-medium bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
                   {status.message}
                 </div>
               )}
@@ -219,7 +219,7 @@ const Contact = ({ headingAs = "h2" }) => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-extrabold py-4 px-8 rounded-full transition-all duration-300 shadow-md hover:scale-[1.02] flex justify-center items-center gap-2.5 text-sm cursor-pointer"
+                className="btn-sharp w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold py-4 px-8 rounded-xl shadow-md flex justify-center items-center gap-2.5 text-sm cursor-pointer"
               >
                 <FaWhatsapp size={18} />
                 <span>Send Enquiry to WhatsApp</span>

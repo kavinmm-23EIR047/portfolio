@@ -83,16 +83,16 @@ const Expertise = () => {
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-extrabold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#E2E8F0]/80">
+          <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#E2E8F0]/80">
             <span className="w-2 h-2 rounded-full bg-[#0A4FE0]" />
             Technology Spectrum
           </div>
 
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+          <h2 className="text-4xl sm:text-5xl font-normal text-[#0F172A] tracking-[-0.03em] leading-tight">
             Our Technical <span className="text-[#0A4FE0]">Expertise</span>
           </h2>
 
-          <p className="mt-4 max-w-2xl mx-auto text-[#64748B] text-lg font-medium">
+          <p className="mt-4 max-w-2xl mx-auto text-[#64748B] text-lg font-normal">
             We engineer production-ready CRM platforms, UI dashboards, landing & e-commerce stores, and AI automation agents using MERN, PostgreSQL, Python, Flutter, and React Native.
           </p>
         </motion.div>
@@ -121,11 +121,11 @@ const Expertise = () => {
                     {item.icon}
                   </div>
 
-                  <h3 className="text-xl font-extrabold text-[#0F172A] group-hover:text-[#0A4FE0] transition-colors mb-3 tracking-tight">
+                  <h3 className="text-xl font-medium text-[#0F172A] group-hover:text-[#0A4FE0] transition-colors mb-3 tracking-tight">
                     {item.title}
                   </h3>
 
-                  <p className="text-sm text-[#64748B] leading-relaxed mb-6 font-medium">
+                  <p className="text-sm text-[#64748B] leading-relaxed mb-6 font-normal">
                     {item.description}
                   </p>
                 </div>
@@ -134,7 +134,7 @@ const Expertise = () => {
                   {item.stack.map((tech, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#F1F5F9] text-[#475569]"
+                      className="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F1F5F9] text-[#475569]"
                     >
                       {tech}
                     </span>
