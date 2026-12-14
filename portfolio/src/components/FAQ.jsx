@@ -3,27 +3,28 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { FaQuestionCircle, FaArrowRight } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { SMOOTH_EASE, SCROLL_VIEWPORT, revealUp } from "../utils/motionPresets";
 
 const faqs = [
   {
-    question: "What exact services does AK WebFlair Technologies provide?",
-    answer: "We engineer full-stack web platforms, cross-platform mobile apps, cloud-native SaaS systems, and custom AI automation agents. We handle the complete lifecycle from initial architecture and UI/UX design to continuous cloud deployment."
+    question: "What services does AK WebFlair Technologies provide?",
+    answer: "We design and build custom web applications, cross-platform mobile apps, business CRM platforms, e-commerce stores, and practical AI workflows. We support your project from early planning and interface design through cloud launch."
   },
   {
     question: "How do you build custom AI & automation workflows?",
-    answer: "We design tailored AI solutions utilizing leading LLM architectures, function calling, custom API integrations, and secure database connections to automate data processing, customer engagement, and internal business tasks."
+    answer: "We integrate practical AI assistants, document and lead routing, and reliable API connections into your existing tools so your team spends less time on repetitive manual tasks."
   },
   {
-    question: "What is the typical timeline for an end-to-end project?",
-    answer: "A rapid prototype or modern corporate web application typically takes 2 to 4 weeks. Full-scale SaaS platforms or multi-service enterprise architectures are delivered in agile 4 to 8 week sprints with live milestones."
+    question: "What is the typical timeline for a project?",
+    answer: "A focused company website or landing build usually takes 2 to 4 weeks. Custom CRM portals, e-commerce platforms, or multi-step software products typically run in clear 4 to 8 week milestones with regular demos."
   },
   {
-    question: "Do you provide dedicated maintenance and support post-launch?",
-    answer: "Yes. Every client receives a comprehensive post-deployment warranty, continuous uptime monitoring, performance optimization, and SLA-backed support packages to guarantee flawless operations."
+    question: "Do you provide ongoing maintenance and support after launch?",
+    answer: "Yes. After launch, we stay involved with uptime monitoring, speed improvements, security updates, and responsive support packages tailored to your team."
   },
   {
-    question: "What technology stack do you specialize in?",
-    answer: "Our core stack comprises React, Next.js, Node.js, Express, MongoDB/PostgreSQL, TailwindCSS, Python for AI services, and modern cloud deployment infrastructures (Vercel, Render, AWS, Docker)."
+    question: "Which technologies does your team work with?",
+    answer: "Our core stack includes React, Next.js, Node.js, Express, PostgreSQL, MongoDB, Tailwind CSS, Python for automation and AI services, and Flutter / React Native for mobile apps."
   }
 ];
 
@@ -45,12 +46,7 @@ const FAQ = () => {
         
         {/* Left Header Column (Sticky on Desktop) */}
         <div className="lg:w-5/12 lg:sticky lg:top-32">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.div {...revealUp(0, 22)}>
             <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#0A4FE0]" />
               Frequently Asked Questions
@@ -62,15 +58,15 @@ const FAQ = () => {
             </h2>
 
             <p className="text-[#64748B] text-lg font-normal leading-relaxed mb-8">
-              Everything you need to know about our engineering standards, delivery timelines, pricing structure, and ongoing support.
+              Clear answers on how we work, project timelines, technology choices, and ongoing support.
             </p>
 
             <div className="bg-white rounded-[2.5rem] p-7 shadow-[0_15px_40px_-15px_rgba(15,23,42,0.07)]">
               <p className="text-base font-semibold text-[#0F172A] mb-1">Still have questions?</p>
-              <p className="text-sm text-[#64748B] mb-5 font-normal">Our team is available 24/7 to discuss your project requirements.</p>
+              <p className="text-sm text-[#64748B] mb-5 font-normal">Talk directly with our team about your goals, scope, and timeline.</p>
               <Link
                 to="/support"
-                className="btn-sharp group inline-flex items-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-semibold text-sm px-6 py-3.5 rounded-xl border border-[#0A4FE0] shadow-md"
+                className="btn-sharp group inline-flex items-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-semibold text-sm px-6 py-3.5 rounded-[10px] border border-[#0A4FE0] shadow-md"
               >
                 <span>Contact Our Team</span>
                 <FaArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-1" />
@@ -86,10 +82,11 @@ const FAQ = () => {
             return (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.08, duration: 0.4 }}
+                viewport={SCROLL_VIEWPORT}
+                transition={{ delay: index * 0.07, duration: 0.45, ease: SMOOTH_EASE }}
+                whileHover={{ y: -2, transition: { duration: 0.18 } }}
                 className={`rounded-[2rem] transition-all duration-300 overflow-hidden bg-white ${
                   isOpen
                     ? "shadow-[0_20px_50px_-12px_rgba(10,79,224,0.18)]"

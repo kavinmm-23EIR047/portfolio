@@ -22,10 +22,10 @@ import BrandLogo from "./BrandLogo";
 
 const navLinks = [
   { path: "/", label: "Home", icon: FaLaptopCode },
-  { path: "/services", label: "Services & Capabilities", icon: FaLayerGroup, hasDropdown: true },
-  { path: "/products", label: "Products", icon: FaCube },
+  { path: "/services", label: "Services", icon: FaLayerGroup, hasDropdown: true },
+  { path: "/products", label: "Work & Products", icon: FaCube },
   { path: "/about", label: "About Us", icon: FaRobot },
-  { path: "/support", label: "Support & Contact", icon: FaHeadset },
+  { path: "/support", label: "Contact", icon: FaHeadset },
 ];
 
 const mobileServiceCapabilities = [
@@ -190,190 +190,127 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    setIsOpen(false);
+    setDropdownOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setDropdownOpen(false);
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
     <>
       <header
+        onMouseLeave={() => setDropdownOpen(false)}
         className={`sticky top-0 left-0 w-full z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-[#0A4FE0]/95 backdrop-blur-xl shadow-[0_10px_30px_-10px_rgba(10,79,224,0.4)] border-b border-white/15 py-3 md:py-4"
-            : "bg-[#0A4FE0] border-b border-white/10 py-4 md:py-5"
+            ? "bg-[#0A4FE0]/95 backdrop-blur-xl shadow-[0_10px_30px_-10px_rgba(10,79,224,0.4)] border-b border-white/15 py-2.5 md:py-3.5"
+            : "bg-[#0A4FE0] border-b border-white/10 py-3.5 md:py-4"
         }`}
       >
-        <div className="w-full max-w-[1600px] mx-auto px-5 sm:px-6 lg:px-10 flex items-center justify-between">
+        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-3 lg:gap-4">
           
           {/* BRAND LOGO */}
-          <Link to="/" className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-white/15 backdrop-blur-md p-1 flex items-center justify-center border border-white/25 shadow-md group-hover:scale-105 transition-transform duration-300 overflow-hidden">
-              <BrandLogo className="w-full h-full object-cover rounded-xl" />
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group flex-shrink-0">
+            <div className="w-10 h-10 md:w-11 md:h-11 rounded-[10px] bg-white/15 backdrop-blur-md p-1 flex items-center justify-center border border-white/25 shadow-sm group-hover:scale-105 transition-transform duration-200 overflow-hidden">
+              <BrandLogo className="w-full h-full object-cover rounded-[7px]" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-white tracking-tight flex items-center gap-1">
+              <span className="text-xl sm:text-2xl font-semibold text-white tracking-tight leading-none">
                 WebFlair
               </span>
-              <span className="text-[10px] uppercase font-medium tracking-widest text-[#CBD5E1] -mt-0.5 hidden sm:block">
+              <span className="text-[9.5px] uppercase font-medium tracking-[0.18em] text-[#DBEAFE] mt-0.5 hidden sm:block">
                 Technologies
               </span>
             </div>
           </Link>
 
           {/* DESKTOP NAVIGATION */}
-          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2 bg-white/10 p-1.5 rounded-[14px] border border-white/20 backdrop-blur-md">
-            
-            {/* EXPLORE SERVICES DROPDOWN */}
-            <div
-              onMouseEnter={() => setDropdownOpen(true)}
-              onMouseLeave={() => setDropdownOpen(false)}
-            >
-              <button
-                className={`flex items-center gap-1.5 text-sm font-medium tracking-tight px-4 py-2 rounded-[10px] transition-all duration-200 cursor-pointer ${
-                  dropdownOpen || location.pathname === "/services"
-                    ? "bg-white text-[#0A4FE0] shadow-sm"
-                    : "text-white hover:bg-white/15"
-                }`}
-              >
-                <span>Explore</span>
-                <ChevronDown
-                  size={15}
-                  className={`transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              <AnimatePresence>
-                {dropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.985 }}
-                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 mt-3 grid w-[min(92vw,1160px)] grid-cols-[220px_minmax(340px,1fr)_300px] overflow-hidden rounded-[1.75rem] border border-white/70 bg-white shadow-[0_30px_75px_-18px_rgba(4,45,130,0.38)] z-50"
-                  >
-                    <aside className="border-r border-[#e1ebfa] bg-[#f7faff] p-4">
-                      <p className="mb-3 px-3 pt-1 text-[10px] font-semibold tracking-[.16em] text-[#7185aa]">
-                        EXPLORE SERVICES
-                      </p>
-                      <div className="space-y-1">
-                        {megaSections.map(({ id, label, Icon }) => (
-                          <button
-                            key={id}
-                            onMouseEnter={() => setActiveMegaSection(id)}
-                            onFocus={() => setActiveMegaSection(id)}
-                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition-all ${
-                              activeMega.id === id
-                                ? "bg-[#e9f1ff] text-[#0956ed] shadow-sm"
-                                : "text-[#122452] hover:bg-white hover:text-[#0956ed]"
-                            }`}
-                          >
-                            <span
-                              className={`grid h-9 w-9 place-items-center rounded-lg ${
-                                activeMega.id === id
-                                  ? "bg-white text-[#0a58ee]"
-                                  : "bg-transparent text-[#193a7a]"
-                              }`}
-                            >
-                              <Icon size={19} />
-                            </span>
-                            <span className="flex-1">{label}</span>
-                            <ArrowRight size={15} className={activeMega.id === id ? "opacity-100" : "opacity-0"} />
-                          </button>
-                        ))}
-                      </div>
-                    </aside>
-                    <section className="p-8">
-                      <p className="mb-2 text-[10px] font-semibold tracking-[.16em] text-[#7587aa]">
-                        {activeMega.label.toUpperCase()}
-                      </p>
-                      <h2 className="text-[1.45rem] font-normal tracking-tight text-[#0a1c52]">
-                        {activeMega.title}
-                      </h2>
-                      <p className="mt-1 max-w-[480px] text-sm font-normal leading-relaxed text-[#6579a3]">
-                        {activeMega.description}
-                      </p>
-                      <div className="mt-6 grid grid-cols-2 gap-x-7 gap-y-5">
-                        {activeMega.features.map(([title, copy]) => (
-                          <Link
-                            key={title}
-                            to="/services"
-                            onClick={() => setDropdownOpen(false)}
-                            className="group flex gap-3"
-                          >
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#edf4ff] text-[#0956ed] group-hover:bg-[#0956ed] group-hover:text-white">
-                              <FaCode size={15} />
-                            </span>
-                            <span>
-                              <b className="block text-sm text-[#112452] group-hover:text-[#0956ed]">{title}</b>
-                              <small className="mt-0.5 block text-xs leading-relaxed text-[#7284a7]">{copy}</small>
-                            </span>
-                          </Link>
-                        ))}
-                      </div>
-                      <Link
-                        to="/services"
-                        onClick={() => setDropdownOpen(false)}
-                        className="mt-7 inline-flex items-center gap-2 text-sm font-extrabold text-[#0956ed] hover:gap-3"
-                      >
-                        View all {activeMega.label.toLowerCase()} solutions <ArrowRight size={16} />
-                      </Link>
-                    </section>
-                    <aside className="relative overflow-hidden bg-gradient-to-br from-[#eaf2ff] via-[#f7faff] to-[#d5e3ff] p-8">
-                      <div className="absolute -right-16 -top-12 h-56 w-56 rounded-full bg-[#9bbcff]/35 blur-2xl" />
-                      <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0956ed] shadow-sm">
-                        <Sparkles size={14} className="text-amber-400" /> Popular
-                      </span>
-                      <h3 className="relative mt-6 max-w-[220px] text-[1.75rem] font-normal leading-[1.08] tracking-tight text-[#081a4b]">
-                        Build Scalable Web Solutions
-                      </h3>
-                      <p className="relative mt-3 max-w-[240px] text-sm font-normal leading-relaxed text-[#58709c]">
-                        Turn your ideas into powerful web applications with a product team that stays close.
-                      </p>
-                      <Link
-                        to="/support"
-                        onClick={() => setDropdownOpen(false)}
-                        className="btn-sharp relative mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0a56ed] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(10,86,237,.28)] hover:bg-[#0639A8] group"
-                      >
-                        <span>Get Started</span>
-                        <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
-                      </Link>
-                      <img
-                        src="/images/mega-menu-laptop-illustration.png"
-                        alt="Illustrated laptop dashboard"
-                        className="pointer-events-none absolute bottom-[-45px] right-[-37px] w-[340px] drop-shadow-[0_22px_18px_rgba(31,93,201,.2)]"
-                      />
-                    </aside>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* DIRECT LINKS */}
+          <nav className="hidden lg:flex items-center gap-1 bg-white/[0.1] p-1.5 rounded-[12px] border border-white/20 backdrop-blur-md">
             {navLinks.map((link) => {
-              const isActive = location.pathname === link.path;
+              const isRouteActive = location.pathname === link.path;
+              const isSelected = link.hasDropdown
+                ? dropdownOpen || isRouteActive
+                : isRouteActive && !dropdownOpen;
+
+              if (link.hasDropdown) {
+                return (
+                  <div
+                    key={link.path}
+                    onMouseEnter={() => setDropdownOpen(true)}
+                  >
+                    <Link
+                      to={link.path}
+                      onFocus={() => setDropdownOpen(true)}
+                      onClick={() => setDropdownOpen(false)}
+                      aria-expanded={dropdownOpen}
+                      className={`relative flex items-center gap-1.5 text-[13px] xl:text-sm font-medium tracking-tight px-3.5 xl:px-4 py-2 rounded-[9px] transition-all duration-200 whitespace-nowrap ${
+                        isSelected
+                          ? "bg-white text-[#0A4FE0] shadow-sm"
+                          : "text-white hover:text-white hover:bg-white/15"
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+                      />
+                    </Link>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`text-sm font-medium tracking-tight px-4 py-2 rounded-[10px] transition-all duration-200 ${
-                    isActive ? "bg-white text-[#0A4FE0] shadow-sm" : "text-white hover:bg-white/15"
+                  onMouseEnter={() => setDropdownOpen(false)}
+                  className={`relative text-[13px] xl:text-sm font-medium tracking-tight px-3.5 xl:px-4 py-2 rounded-[9px] transition-all duration-200 whitespace-nowrap ${
+                    isSelected
+                      ? "bg-white text-[#0A4FE0] shadow-sm"
+                      : "text-white hover:text-white hover:bg-white/15"
                   }`}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
                 </Link>
               );
             })}
           </nav>
 
           {/* RIGHT ACTION BUTTONS */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2.5 xl:gap-3 flex-shrink-0">
+            <a
+              href="tel:+919600732162"
+              className="hidden xl:inline-flex items-center gap-1.5 text-xs font-medium text-white/90 hover:text-white transition-colors px-2 py-2 whitespace-nowrap tabular-nums"
+            >
+              <PhoneCall size={13} />
+              <span>+91 96007 32162</span>
+            </a>
             <Link
               to="/support"
-              className="btn-sharp inline-flex items-center gap-2 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold text-sm px-5 py-2.5 rounded-[10px] border border-white/60 shadow-[0_6px_20px_rgba(0,0,0,0.16)]"
+              className="btn-sharp inline-flex items-center gap-2 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold text-[13px] xl:text-sm px-4 xl:px-5 py-2.5 rounded-[10px] border border-white/60 shadow-[0_6px_20px_rgba(0,0,0,0.16)] whitespace-nowrap"
             >
               <FaPhoneAlt size={12} />
-              <span>Contact Us</span>
+              <span>Talk to Us</span>
             </Link>
           </div>
 
-          {/* MOBILE MENU TOGGLE */}
-          <div className="flex items-center gap-3 lg:hidden">
+          {/* MOBILE & TABLET MENU TOGGLE */}
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <Link
+              to="/support"
+              className="btn-sharp hidden sm:inline-flex items-center gap-1.5 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold text-xs px-3.5 py-2 rounded-[10px] shadow-sm whitespace-nowrap"
+            >
+              <span>Talk to Us</span>
+            </Link>
             <button
               className="w-10 h-10 bg-white/15 hover:bg-white/25 border border-white/25 rounded-[10px] flex items-center justify-center text-white cursor-pointer transition-colors"
               onClick={() => setIsOpen(true)}
@@ -383,6 +320,129 @@ const Header = () => {
             </button>
           </div>
         </div>
+
+        {/* RESPONSIVE FULL-WIDTH CENTERED MEGA MENU (1024px+) */}
+        <AnimatePresence>
+          {dropdownOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.99 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              onMouseEnter={() => setDropdownOpen(true)}
+              onMouseLeave={() => setDropdownOpen(false)}
+              className="hidden lg:block absolute top-full inset-x-4 lg:inset-x-8 xl:inset-x-10 pt-2.5 z-50 pointer-events-auto"
+            >
+              <div className="mx-auto w-full max-w-[1180px] grid grid-cols-[232px_minmax(0,1fr)_270px] xl:grid-cols-[248px_minmax(0,1fr)_310px] overflow-hidden rounded-2xl border border-[#DCE8FA] bg-white shadow-[0_30px_75px_-18px_rgba(4,45,130,0.38)]">
+                <aside className="border-r border-[#e1ebfa] bg-[#f7faff] p-4">
+                  <p className="mb-2.5 px-2.5 pt-1 text-[10px] font-semibold tracking-[.16em] text-[#7185aa]">
+                    SOLUTIONS &amp; SERVICES
+                  </p>
+                  <div className="space-y-1">
+                    {megaSections.map(({ id, label, Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onMouseEnter={() => setActiveMegaSection(id)}
+                        onFocus={() => setActiveMegaSection(id)}
+                        className={`flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 text-left text-[13px] xl:text-sm font-medium transition-all cursor-pointer ${
+                          activeMega.id === id
+                            ? "bg-[#e9f1ff] text-[#0956ed] shadow-xs"
+                            : "text-[#122452] hover:bg-white hover:text-[#0956ed]"
+                        }`}
+                      >
+                        <span
+                          className={`grid h-8 w-8 flex-shrink-0 place-items-center rounded-[8px] transition-colors ${
+                            activeMega.id === id
+                              ? "bg-white text-[#0a58ee] shadow-xs"
+                              : "bg-transparent text-[#193a7a]"
+                          }`}
+                        >
+                          <Icon size={16} />
+                        </span>
+                        <span className="flex-1 whitespace-nowrap">{label}</span>
+                        <ArrowRight size={14} className={`flex-shrink-0 transition-opacity ${activeMega.id === id ? "opacity-100" : "opacity-0"}`} />
+                      </button>
+                    ))}
+                  </div>
+                </aside>
+
+                <section className="p-6 xl:p-8 min-w-0 flex flex-col justify-between">
+                  <div>
+                    <p className="mb-1.5 text-[10px] font-semibold tracking-[.16em] text-[#7587aa]">
+                      {activeMega.label.toUpperCase()}
+                    </p>
+                    <h2 className="text-xl xl:text-[1.45rem] font-normal tracking-tight text-[#0a1c52]">
+                      {activeMega.title}
+                    </h2>
+                    <p className="mt-1 max-w-[480px] text-xs xl:text-sm font-normal leading-relaxed text-[#6579a3]">
+                      {activeMega.description}
+                    </p>
+                    <div className="mt-5 xl:mt-6 grid grid-cols-2 gap-x-4 xl:gap-x-6 gap-y-3 xl:gap-y-4">
+                      {activeMega.features.map(([title, copy]) => (
+                        <Link
+                          key={title}
+                          to="/services"
+                          onClick={() => setDropdownOpen(false)}
+                          className="group flex items-start gap-2.5 xl:gap-3 min-w-0 p-2 -m-2 rounded-[10px] hover:bg-[#f4f8ff] transition-colors"
+                        >
+                          <span className="grid h-8 w-8 xl:h-9 xl:w-9 shrink-0 place-items-center rounded-[9px] bg-[#edf4ff] text-[#0956ed] group-hover:bg-[#0956ed] group-hover:text-white transition-colors">
+                            <FaCode size={13} />
+                          </span>
+                          <span className="min-w-0">
+                            <b className="block text-[13px] xl:text-sm font-semibold text-[#112452] group-hover:text-[#0956ed] leading-snug">
+                              {title}
+                            </b>
+                            <small className="mt-0.5 block text-[11px] xl:text-xs leading-relaxed text-[#7284a7]">
+                              {copy}
+                            </small>
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                  <Link
+                    to="/services"
+                    onClick={() => setDropdownOpen(false)}
+                    className="mt-6 inline-flex items-center gap-2 text-xs xl:text-sm font-semibold text-[#0956ed] hover:gap-3 transition-all w-fit"
+                  >
+                    View all {activeMega.label.toLowerCase()} solutions <ArrowRight size={15} />
+                  </Link>
+                </section>
+
+                <aside className="relative overflow-hidden bg-gradient-to-br from-[#eaf2ff] via-[#f7faff] to-[#dbe9ff] p-5 xl:p-7 flex flex-col justify-between gap-4 border-l border-[#e6effc]">
+                  <div className="absolute -right-14 -top-12 h-48 w-48 rounded-full bg-[#9bbcff]/30 blur-2xl pointer-events-none" />
+                  <div className="relative z-10">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#0956ed] shadow-xs border border-[#dbeafe]">
+                      <Sparkles size={13} className="text-amber-400" /> Client Favorite
+                    </span>
+                    <h3 className="mt-4 text-lg xl:text-[1.45rem] font-normal leading-[1.15] tracking-tight text-[#081a4b]">
+                      Build Software Teams Love Using
+                    </h3>
+                    <p className="mt-2 text-xs xl:text-[13px] font-normal leading-relaxed text-[#58709c]">
+                      Turn your goals into dependable software with engineers who stay close from planning to launch.
+                    </p>
+                    <Link
+                      to="/support"
+                      onClick={() => setDropdownOpen(false)}
+                      className="btn-sharp mt-4 inline-flex items-center gap-2 rounded-[10px] bg-[#0a56ed] px-4 py-2.5 text-xs xl:text-sm font-semibold text-white shadow-[0_10px_22px_rgba(10,86,237,.25)] hover:bg-[#0639A8] group"
+                    >
+                      <span>Start a Project</span>
+                      <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
+                  <div className="relative z-10 -mx-2 -mb-5 xl:-mb-7 flex justify-end pointer-events-none">
+                    <img
+                      src="/images/mega-menu-laptop-illustration.png"
+                      alt="Illustrated laptop dashboard"
+                      className="w-[185px] xl:w-[225px] object-contain drop-shadow-[0_16px_18px_rgba(31,93,201,.18)]"
+                    />
+                  </div>
+                </aside>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* MOBILE MENU DRAWER */}
@@ -393,30 +453,30 @@ const Header = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-[#0A4FE0]/80 backdrop-blur-md z-50"
+              className="fixed inset-0 bg-[#061743]/70 backdrop-blur-sm z-[1040]"
               onClick={() => setIsOpen(false)}
             />
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-screen w-[88%] max-w-[360px] z-50 p-5 sm:p-6 flex flex-col justify-between bg-white shadow-2xl border-l border-[#E2E8F0] overflow-y-auto"
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+              className="fixed top-0 right-0 h-[100dvh] w-[88%] max-w-[360px] z-[1050] p-4 sm:p-5 flex flex-col justify-between bg-white shadow-2xl border-l border-[#E2E8F0] overflow-y-auto"
             >
               <div>
                 {/* DRAWER HEADER */}
-                <div className="flex justify-between items-center mb-6 pb-4 border-b border-[#E2E8F0]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-[#0A4FE0] p-2 flex items-center justify-center shadow-md">
+                <div className="flex justify-between items-center mb-5 pb-3.5 border-b border-[#E2E8F0]">
+                  <Link to="/" onClick={() => setIsOpen(false)} className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-[10px] bg-[#0A4FE0] p-1.5 flex items-center justify-center shadow-sm">
                       <BrandLogo className="w-full h-full" primaryColor="#FFFFFF" accentColor="#0A4FE0" badgeColor="#FFFFFF" />
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-black text-xl text-[#0F172A] leading-none">WebFlair</span>
-                      <span className="text-[9px] uppercase font-bold text-[#0A4FE0] tracking-widest mt-0.5">
+                      <span className="font-semibold text-lg text-[#0F172A] leading-none tracking-tight">WebFlair</span>
+                      <span className="text-[9px] uppercase font-medium text-[#0A4FE0] tracking-[0.16em] mt-0.5">
                         Technologies
                       </span>
                     </div>
-                  </div>
+                  </Link>
                   <button
                     onClick={() => setIsOpen(false)}
                     className="w-9 h-9 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-[10px] flex items-center justify-center text-[#0F172A] transition-colors cursor-pointer"
@@ -427,7 +487,7 @@ const Header = () => {
                 </div>
 
                 {/* MOBILE NAV ITEMS */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5">
                   {navLinks.map((link) => {
                     const isActive = location.pathname === link.path;
                     const Icon = link.icon;
@@ -436,17 +496,18 @@ const Header = () => {
                       return (
                         <div key={link.path} className="flex flex-col">
                           {/* DROPDOWN TRIGGER BUTTON */}
-                          <div
-                            className={`flex items-center justify-between py-3 px-4 rounded-2xl font-bold text-sm transition-all cursor-pointer ${
+                          <button
+                            type="button"
+                            className={`flex items-center justify-between py-2.5 px-3 rounded-[10px] font-medium text-sm transition-all cursor-pointer w-full text-left border ${
                               isActive || mobileServicesOpen
-                                ? "bg-[#EFF6FF] text-[#0A4FE0] border border-[#BFDBFE]"
-                                : "text-[#0F172A] hover:bg-[#F8FAFC]"
+                                ? "bg-[#EFF6FF] text-[#0A4FE0] border-[#BFDBFE]"
+                                : "text-[#0F172A] border-transparent hover:bg-[#F8FAFC]"
                             }`}
                             onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
                           >
                             <div className="flex items-center gap-3">
                               <div
-                                className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs ${
+                                className={`w-8 h-8 rounded-[8px] flex items-center justify-center text-xs ${
                                   isActive || mobileServicesOpen
                                     ? "bg-[#0A4FE0] text-white"
                                     : "bg-[#F1F5F9] text-[#64748B]"
@@ -454,7 +515,7 @@ const Header = () => {
                               >
                                 <Icon size={14} />
                               </div>
-                              <span className="font-extrabold">{link.label}</span>
+                              <span className="font-semibold">Services &amp; Capabilities</span>
                             </div>
 
                             <ChevronDown
@@ -463,7 +524,7 @@ const Header = () => {
                                 mobileServicesOpen ? "rotate-180 text-[#0A4FE0]" : "text-[#94A3B8]"
                               }`}
                             />
-                          </div>
+                          </button>
 
                           {/* ANIMATED SERVICES ACCORDION */}
                           <AnimatePresence>
@@ -473,7 +534,7 @@ const Header = () => {
                                 animate={{ opacity: 1, height: "auto" }}
                                 exit={{ opacity: 0, height: 0 }}
                                 transition={{ duration: 0.25, ease: "easeInOut" }}
-                                className="overflow-hidden pl-3 pr-1 py-1.5 space-y-1.5 border-l-2 border-[#0A4FE0]/30 ml-6 my-1"
+                                className="overflow-hidden pl-3 pr-1 py-1.5 space-y-1 border-l-2 border-[#0A4FE0]/30 ml-5 my-1"
                               >
                                 {mobileServiceCapabilities.map((item, cIdx) => {
                                   const CIcon = item.icon;
@@ -485,19 +546,19 @@ const Header = () => {
                                         setIsOpen(false);
                                         setMobileServicesOpen(false);
                                       }}
-                                      className="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#F8FAFC] transition-colors group"
+                                      className="flex items-start gap-2.5 p-2 rounded-[10px] hover:bg-[#F8FAFC] transition-colors group"
                                     >
                                       <div
-                                        className={`w-7 h-7 rounded-lg ${item.bg} flex items-center justify-center flex-shrink-0 text-xs mt-0.5`}
+                                        className={`w-7 h-7 rounded-[7px] ${item.bg} flex items-center justify-center flex-shrink-0 text-xs mt-0.5`}
                                         style={{ color: item.color }}
                                       >
                                         <CIcon size={13} />
                                       </div>
-                                      <div>
-                                        <p className="text-xs font-black text-[#0F172A] group-hover:text-[#0A4FE0] leading-snug">
+                                      <div className="min-w-0">
+                                        <p className="text-xs font-semibold text-[#0F172A] group-hover:text-[#0A4FE0] leading-snug">
                                           {item.title}
                                         </p>
-                                        <p className="text-[10px] text-[#64748B] font-medium leading-tight mt-0.5">
+                                        <p className="text-[10.5px] text-[#64748B] font-normal leading-tight mt-0.5">
                                           {item.desc}
                                         </p>
                                       </div>
@@ -516,20 +577,20 @@ const Header = () => {
                         key={link.path}
                         to={link.path}
                         onClick={() => setIsOpen(false)}
-                        className={`flex items-center gap-3 py-3 px-4 rounded-2xl font-bold text-sm transition-all ${
+                        className={`flex items-center gap-3 py-2.5 px-3 rounded-[10px] font-medium text-sm transition-all border ${
                           isActive
-                            ? "bg-[#0A4FE0] text-white shadow-md"
-                            : "text-[#0F172A] hover:bg-[#F8FAFC]"
+                            ? "bg-[#0A4FE0] text-white border-[#0A4FE0] shadow-sm"
+                            : "text-[#0F172A] border-transparent hover:bg-[#F8FAFC]"
                         }`}
                       >
                         <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs ${
+                          className={`w-8 h-8 rounded-[8px] flex items-center justify-center text-xs ${
                             isActive ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#64748B]"
                           }`}
                         >
                           <Icon size={14} />
                         </div>
-                        <span className="font-extrabold">{link.label}</span>
+                        <span className="font-semibold">{link.label}</span>
                       </Link>
                     );
                   })}
@@ -537,29 +598,27 @@ const Header = () => {
               </div>
 
               {/* DRAWER FOOTER WITH DIRECT CONTACT ACTIONS */}
-              <div className="pt-4 border-t border-[#E2E8F0] space-y-2.5">
-                {/* DIRECT PHONE CHIP */}
+              <div className="pt-4 mt-4 border-t border-[#E2E8F0] space-y-2.5">
                 <a
                   href="tel:+919600732162"
-                  className="flex items-center justify-between p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:bg-[#EFF6FF] transition-colors"
+                  className="flex items-center justify-between p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-medium text-[#0F172A] hover:bg-[#EFF6FF] transition-colors"
                 >
                   <div className="flex items-center gap-2 text-[#0A4FE0]">
                     <PhoneCall size={14} />
-                    <span className="font-extrabold">+91 96007 32162</span>
+                    <span className="font-semibold tabular-nums">+91 96007 32162</span>
                   </div>
-                  <span className="text-[10px] font-mono text-[#059669] font-extrabold bg-[#ECFDF5] px-2 py-0.5 rounded-full">
-                    Direct
+                  <span className="text-[10px] font-medium text-[#059669] bg-[#ECFDF5] px-2 py-0.5 rounded-[6px]">
+                    Direct Line
                   </span>
                 </a>
 
-                {/* PRIMARY CTA */}
                 <Link
                   to="/support"
                   onClick={() => setIsOpen(false)}
-                  className="btn-sharp w-full inline-flex items-center justify-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md text-xs sm:text-sm"
+                  className="btn-sharp w-full inline-flex items-center justify-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white font-semibold py-3 px-5 rounded-[10px] shadow-md text-xs sm:text-sm"
                 >
-                  <FaPhoneAlt size={13} />
-                  <span>Start Project / Let's Talk</span>
+                  <FaPhoneAlt size={12} />
+                  <span>Start a Conversation</span>
                 </Link>
               </div>
             </motion.div>

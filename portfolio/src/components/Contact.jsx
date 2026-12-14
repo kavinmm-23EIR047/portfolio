@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaPaperPlane, FaWhatsapp } from "react-icons/fa";
+import { SMOOTH_EASE, SCROLL_VIEWPORT } from "../utils/motionPresets";
 
 const Contact = ({ headingAs = "h2" }) => {
   const SectionHeading = headingAs;
@@ -77,16 +78,16 @@ const Contact = ({ headingAs = "h2" }) => {
           </SectionHeading>
 
           <p className="mt-4 text-[#64748B] text-lg font-normal max-w-2xl mx-auto">
-            Fill out your project details below to automatically open WhatsApp and chat directly with Founder Kavin M M.
+            Share a few details about what you&apos;re building below to start a direct WhatsApp conversation with Founder Kavin M M.
           </p>
         </div>
 
         {/* Dual-Tone Contact Card */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          initial={{ opacity: 0, y: 25, scale: 0.98 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
           className="bg-white rounded-[2.5rem] shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] border border-[#CBD5E1] overflow-hidden flex flex-col md:flex-row"
         >
           {/* LEFT: Solid Royal Blue Info Panel */}
@@ -101,7 +102,7 @@ const Contact = ({ headingAs = "h2" }) => {
                 Contact Details
               </h3>
               <p className="text-[#CBD5E1] text-sm font-normal leading-relaxed mb-8">
-                Reach out directly via WhatsApp or phone. We provide immediate technical analysis and scope planning.
+                Reach out directly on WhatsApp or by phone. We&apos;ll listen to your goals and help map out a clear, practical plan.
               </p>
 
               <div className="space-y-5 text-sm font-medium">
@@ -153,7 +154,7 @@ const Contact = ({ headingAs = "h2" }) => {
                 href="https://wa.me/919600732162?text=Hi%20AK%20WebFlair%20Technologies%2C%20I%20want%20to%20enquire%20about%20a%20project."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-sharp inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-sm shadow-md cursor-pointer"
+                className="btn-sharp inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 rounded-[10px] bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-sm shadow-md cursor-pointer"
               >
                 <FaWhatsapp size={20} /> Open Direct WhatsApp
               </a>
@@ -219,7 +220,7 @@ const Contact = ({ headingAs = "h2" }) => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-sharp w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold py-4 px-8 rounded-xl shadow-md flex justify-center items-center gap-2.5 text-sm cursor-pointer"
+                className="btn-sharp w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold py-4 px-8 rounded-[10px] shadow-md flex justify-center items-center gap-2.5 text-sm cursor-pointer"
               >
                 <FaWhatsapp size={18} />
                 <span>Send Enquiry to WhatsApp</span>

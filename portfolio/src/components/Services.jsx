@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SMOOTH_EASE, SCROLL_VIEWPORT, revealUp, revealScale } from "../utils/motionPresets";
 import { Link } from "react-router-dom";
 import {
   FiArrowRight,
@@ -144,7 +145,7 @@ const DashboardEcommerceIllustration = () => (
             <path d="M0 0 L6 14 L8.5 8.5 L14 6 Z" />
           </svg>
           <span className="bg-[#0A4FE0] text-white text-[7.5px] font-bold px-1.5 py-0.2 rounded shadow-xs">
-            Kavin (Lead Dev)
+            Kavin • Design Review
           </span>
         </motion.div>
       </div>
@@ -186,7 +187,7 @@ const CRMAutomationIllustration = () => {
           <span className="text-[10px] font-extrabold text-[#0F172A]">AI Automation Control Centre</span>
         </div>
         <span className="bg-[#F59E0B] text-white text-[9px] font-mono font-bold px-2 py-0.5 rounded-lg shadow-xs">
-          Agent Autonomous
+          Workflow Active
         </span>
       </div>
 
@@ -438,14 +439,32 @@ const coreServices = [
    Figma, Next.js connected to WebFlair Technologies Central Hub
    ========================================================================= */
 
+const mobileHubStacks = [
+  { name: "Figma UI/UX", icon: SiFigma, color: "#F24E1E", desc: "Dashboards" },
+  { name: "Python AI", icon: SiPython, color: "#3776AB", desc: "AI & Agents" },
+  { name: "PostgreSQL", icon: SiPostgresql, color: "#336791", desc: "Relational DB" },
+  { name: "MERN Stack", icon: SiReact, color: "#10AA50", desc: "Mongo & Node" },
+  { name: "Next.js & SEO", icon: SiNextdotjs, color: "#0F172A", desc: "Landing & E-Com" },
+  { name: "Flutter & RN", icon: SiFlutter, color: "#0284C7", desc: "iOS & Android" },
+];
+
 const TechFlowMap = () => {
+  const [activeStack, setActiveStack] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveStack((prev) => (prev + 1) % 6);
+    }, 1350);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="w-full relative mb-12 select-none">
+    <motion.div {...revealScale(0.06, 0.97)} className="w-full relative mb-12 select-none">
       
       {/* -------------------------------------------------------------
-          1. DESKTOP & TABLET VIEW: Interactive Mindmap Network Architecture
+          1. LAPTOP & DESKTOP VIEW (1024px+): Interactive Mindmap Network Architecture
           ------------------------------------------------------------- */}
-      <div className="hidden md:block relative bg-white/70 backdrop-blur-md rounded-[3rem] p-8 sm:p-10 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.06)] border border-[#E2E8F0]/80 overflow-hidden">
+      <div className="hidden lg:block relative bg-white/75 backdrop-blur-md rounded-[2.5rem] p-8 xl:p-10 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.06)] border border-[#E2E8F0]/80 overflow-hidden">
         
         {/* Soft Ambient Radial Background Lights */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[320px] bg-gradient-to-r from-[#0A4FE0]/8 via-[#38BDF8]/10 to-[#F43F5E]/6 rounded-full blur-[100px] pointer-events-none" />
@@ -593,67 +612,91 @@ const TechFlowMap = () => {
           <div className="col-span-4 flex flex-col gap-5 justify-center">
             {/* 1. Figma */}
             <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.45, delay: 0.05, ease: SMOOTH_EASE }}
               whileHover={{ x: 6, scale: 1.02 }}
-              className="bg-white hover:bg-[#FFF1F2] px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border border-[#F1F5F9] flex items-center justify-between transition-all group cursor-pointer"
+              onMouseEnter={() => setActiveStack(0)}
+              className={`px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border flex items-center justify-between transition-all duration-300 group cursor-pointer ${
+                activeStack === 0 ? "bg-[#FFF1F2] border-[#F24E1E]/40 shadow-md" : "bg-white hover:bg-[#FFF1F2] border-[#F1F5F9]"
+              }`}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#F24E1E]/10 flex items-center justify-center text-[#F24E1E] group-hover:bg-[#F24E1E] group-hover:text-white transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-[10px] bg-[#F24E1E]/10 flex items-center justify-center text-[#F24E1E] group-hover:bg-[#F24E1E] group-hover:text-white transition-colors flex-shrink-0">
                   <SiFigma size={20} />
                 </div>
-                <div>
-                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#F24E1E] transition-colors">
-                    Figma & UI/UX
+                <div className="min-w-0">
+                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#F24E1E] transition-colors truncate">
+                    Figma &amp; UI/UX
                   </h4>
-                  <p className="text-[10px] font-medium text-[#64748B]">UI Dashboards & Systems</p>
+                  <p className="text-[10px] font-medium text-[#64748B] truncate">UI Dashboards &amp; Systems</p>
                 </div>
               </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F24E1E] shadow-xs" />
+              <span className={`w-2.5 h-2.5 rounded-full bg-[#F24E1E] flex-shrink-0 ${activeStack === 0 ? "animate-ping" : ""}`} />
             </motion.div>
 
             {/* 2. Python & AI Automation */}
             <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.45, delay: 0.12, ease: SMOOTH_EASE }}
               whileHover={{ x: 6, scale: 1.02 }}
-              className="bg-white hover:bg-[#EFF6FF] px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border border-[#F1F5F9] flex items-center justify-between transition-all group cursor-pointer"
+              onMouseEnter={() => setActiveStack(1)}
+              className={`px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border flex items-center justify-between transition-all duration-300 group cursor-pointer ${
+                activeStack === 1 ? "bg-[#EFF6FF] border-[#3776AB]/40 shadow-md" : "bg-white hover:bg-[#EFF6FF] border-[#F1F5F9]"
+              }`}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#3776AB]/10 flex items-center justify-center text-[#3776AB] group-hover:bg-[#3776AB] group-hover:text-white transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-[10px] bg-[#3776AB]/10 flex items-center justify-center text-[#3776AB] group-hover:bg-[#3776AB] group-hover:text-white transition-colors flex-shrink-0">
                   <SiPython size={20} />
                 </div>
-                <div>
-                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#3776AB] transition-colors">
-                    Python & AI Agents
+                <div className="min-w-0">
+                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#3776AB] transition-colors truncate">
+                    Python &amp; AI Agents
                   </h4>
-                  <p className="text-[10px] font-medium text-[#64748B]">Automations & LLM Tools</p>
+                  <p className="text-[10px] font-medium text-[#64748B] truncate">Automations &amp; LLM Tools</p>
                 </div>
               </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#3776AB] shadow-xs" />
+              <span className={`w-2.5 h-2.5 rounded-full bg-[#3776AB] flex-shrink-0 ${activeStack === 1 ? "animate-ping" : ""}`} />
             </motion.div>
 
             {/* 3. PostgreSQL */}
             <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.45, delay: 0.19, ease: SMOOTH_EASE }}
               whileHover={{ x: 6, scale: 1.02 }}
-              className="bg-white hover:bg-[#F0F9FF] px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border border-[#F1F5F9] flex items-center justify-between transition-all group cursor-pointer"
+              onMouseEnter={() => setActiveStack(2)}
+              className={`px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border flex items-center justify-between transition-all duration-300 group cursor-pointer ${
+                activeStack === 2 ? "bg-[#F0F9FF] border-[#336791]/40 shadow-md" : "bg-white hover:bg-[#F0F9FF] border-[#F1F5F9]"
+              }`}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#336791]/10 flex items-center justify-center text-[#336791] group-hover:bg-[#336791] group-hover:text-white transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-[10px] bg-[#336791]/10 flex items-center justify-center text-[#336791] group-hover:bg-[#336791] group-hover:text-white transition-colors flex-shrink-0">
                   <SiPostgresql size={20} />
                 </div>
-                <div>
-                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#336791] transition-colors">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#336791] transition-colors truncate">
                     PostgreSQL
                   </h4>
-                  <p className="text-[10px] font-medium text-[#64748B]">Relational & High-Speed DB</p>
+                  <p className="text-[10px] font-medium text-[#64748B] truncate">Relational &amp; High-Speed DB</p>
                 </div>
               </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#336791] shadow-xs" />
+              <span className={`w-2.5 h-2.5 rounded-full bg-[#336791] flex-shrink-0 ${activeStack === 2 ? "animate-ping" : ""}`} />
             </motion.div>
           </div>
 
           {/* Central Core: WebFlair Technologies Hub */}
           <div className="col-span-4 flex flex-col items-center justify-center">
             <motion.div
-              whileHover={{ scale: 1.06 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+              whileHover={{ scale: 1.05 }}
               className="relative group cursor-pointer"
             >
               {/* Pulsating Glowing Aura */}
@@ -672,7 +715,7 @@ const TechFlowMap = () => {
                 </p>
                 <div className="mt-3 inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full text-[9px] font-mono font-medium text-white">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-ping" />
-                  Unified Architecture
+                  Connected Engineering
                 </div>
               </div>
             </motion.div>
@@ -682,18 +725,25 @@ const TechFlowMap = () => {
           <div className="col-span-4 flex flex-col gap-5 justify-center">
             {/* 4. MERN Stack */}
             <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.45, delay: 0.05, ease: SMOOTH_EASE }}
               whileHover={{ x: -6, scale: 1.02 }}
-              className="bg-white hover:bg-[#F0FDF4] px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border border-[#F1F5F9] flex items-center justify-between transition-all group cursor-pointer"
+              onMouseEnter={() => setActiveStack(3)}
+              className={`px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border flex items-center justify-between transition-all duration-300 group cursor-pointer ${
+                activeStack === 3 ? "bg-[#F0FDF4] border-[#10AA50]/40 shadow-md" : "bg-white hover:bg-[#F0FDF4] border-[#F1F5F9]"
+              }`}
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-[#10AA50] shadow-xs" />
-              <div className="flex items-center gap-3 text-right">
-                <div>
-                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#10AA50] transition-colors">
+              <span className={`w-2.5 h-2.5 rounded-full bg-[#10AA50] flex-shrink-0 ${activeStack === 3 ? "animate-ping" : ""}`} />
+              <div className="flex items-center gap-3 text-right min-w-0">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#10AA50] transition-colors truncate">
                     MERN Stack
                   </h4>
-                  <p className="text-[10px] font-medium text-[#64748B]">Mongo, Express, React, Node</p>
+                  <p className="text-[10px] font-medium text-[#64748B] truncate">Mongo, Express, React, Node</p>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-[#10AA50]/10 flex items-center justify-center text-[#10AA50] group-hover:bg-[#10AA50] group-hover:text-white transition-colors">
+                <div className="w-10 h-10 rounded-[10px] bg-[#10AA50]/10 flex items-center justify-center text-[#10AA50] group-hover:bg-[#10AA50] group-hover:text-white transition-colors flex-shrink-0">
                   <SiMongodb size={20} />
                 </div>
               </div>
@@ -701,18 +751,25 @@ const TechFlowMap = () => {
 
             {/* 5. Next.js & SEO Engine */}
             <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.45, delay: 0.12, ease: SMOOTH_EASE }}
               whileHover={{ x: -6, scale: 1.02 }}
-              className="bg-white hover:bg-[#F8FAFC] px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border border-[#F1F5F9] flex items-center justify-between transition-all group cursor-pointer"
+              onMouseEnter={() => setActiveStack(4)}
+              className={`px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border flex items-center justify-between transition-all duration-300 group cursor-pointer ${
+                activeStack === 4 ? "bg-[#F8FAFC] border-[#0F172A]/30 shadow-md" : "bg-white hover:bg-[#F8FAFC] border-[#F1F5F9]"
+              }`}
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0F172A] shadow-xs" />
-              <div className="flex items-center gap-3 text-right">
-                <div>
-                  <h4 className="text-sm font-medium text-[#0F172A] transition-colors">
-                    Next.js & SEO
+              <span className={`w-2.5 h-2.5 rounded-full bg-[#0F172A] flex-shrink-0 ${activeStack === 4 ? "animate-ping" : ""}`} />
+              <div className="flex items-center gap-3 text-right min-w-0">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-medium text-[#0F172A] transition-colors truncate">
+                    Next.js &amp; SEO
                   </h4>
-                  <p className="text-[10px] font-medium text-[#64748B]">Landing, E-Com & Speed</p>
+                  <p className="text-[10px] font-medium text-[#64748B] truncate">Landing, E-Com &amp; Speed</p>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-[#0F172A]/10 flex items-center justify-center text-[#0F172A] group-hover:bg-[#0F172A] group-hover:text-white transition-colors">
+                <div className="w-10 h-10 rounded-[10px] bg-[#0F172A]/10 flex items-center justify-center text-[#0F172A] group-hover:bg-[#0F172A] group-hover:text-white transition-colors flex-shrink-0">
                   <SiNextdotjs size={20} />
                 </div>
               </div>
@@ -720,18 +777,25 @@ const TechFlowMap = () => {
 
             {/* 6. React Native & Flutter */}
             <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.45, delay: 0.19, ease: SMOOTH_EASE }}
               whileHover={{ x: -6, scale: 1.02 }}
-              className="bg-white hover:bg-[#F0F9FF] px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border border-[#F1F5F9] flex items-center justify-between transition-all group cursor-pointer"
+              onMouseEnter={() => setActiveStack(5)}
+              className={`px-5 py-3.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(15,23,42,0.06)] border flex items-center justify-between transition-all duration-300 group cursor-pointer ${
+                activeStack === 5 ? "bg-[#F0F9FF] border-[#0284C7]/40 shadow-md" : "bg-white hover:bg-[#F0F9FF] border-[#F1F5F9]"
+              }`}
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7] shadow-xs" />
-              <div className="flex items-center gap-3 text-right">
-                <div>
-                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#0284C7] transition-colors">
-                    React Native & Flutter
+              <span className={`w-2.5 h-2.5 rounded-full bg-[#0284C7] flex-shrink-0 ${activeStack === 5 ? "animate-ping" : ""}`} />
+              <div className="flex items-center gap-3 text-right min-w-0">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-medium text-[#0F172A] group-hover:text-[#0284C7] transition-colors truncate">
+                    React Native &amp; Flutter
                   </h4>
-                  <p className="text-[10px] font-medium text-[#64748B]">iOS & Android Mobile</p>
+                  <p className="text-[10px] font-medium text-[#64748B] truncate">iOS &amp; Android Mobile</p>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-[#0284C7]/10 flex items-center justify-center text-[#0284C7] group-hover:bg-[#0284C7] group-hover:text-white transition-colors">
+                <div className="w-10 h-10 rounded-[10px] bg-[#0284C7]/10 flex items-center justify-center text-[#0284C7] group-hover:bg-[#0284C7] group-hover:text-white transition-colors flex-shrink-0">
                   <SiFlutter size={18} />
                 </div>
               </div>
@@ -742,49 +806,100 @@ const TechFlowMap = () => {
       </div>
 
       {/* -------------------------------------------------------------
-          2. MOBILE VIEW (375px - 767px): Sleek Connected Tech Bar
+          2. MOBILE & TABLET VIEW (< 1024px): Animated Connected Core Hub + Responsive Grid
           ------------------------------------------------------------- */}
-      <div className="md:hidden bg-white rounded-3xl p-5 shadow-sm border border-[#E2E8F0]/80">
-        <div className="flex items-center justify-center mb-4">
-          <div className="bg-[#0A4FE0] text-white px-5 py-2.5 rounded-2xl flex items-center gap-2.5 shadow-md">
-            <BrandLogo className="w-5 h-5" primaryColor="#FFFFFF" accentColor="#0A4FE0" badgeColor="#FFFFFF" />
-            <span className="text-sm font-extrabold tracking-tight">WebFlair Core Hub</span>
+      <div className="lg:hidden relative bg-white/90 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_16px_40px_-15px_rgba(15,23,42,0.08)] border border-[#E2E8F0] overflow-hidden">
+        {/* Soft Ambient Glow */}
+        <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-36 bg-[#0A4FE0]/10 rounded-full blur-2xl" />
+
+        {/* Animated Core Hub Card */}
+        <div className="relative z-10 flex flex-col items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+            className="relative"
+          >
+            <div className="absolute -inset-1 bg-gradient-to-r from-[#0A4FE0] to-[#38BDF8] rounded-[14px] blur-sm opacity-45 animate-pulse" />
+            <div className="relative bg-[#0A4FE0] text-white px-4 sm:px-5 py-2.5 rounded-[12px] flex items-center gap-2.5 shadow-md border border-white/25">
+              <div className="w-7 h-7 rounded-[8px] bg-white/15 p-1 flex items-center justify-center border border-white/25">
+                <BrandLogo className="w-full h-full" primaryColor="#FFFFFF" accentColor="#0A4FE0" badgeColor="#FFFFFF" />
+              </div>
+              <div className="text-left">
+                <span className="block text-xs sm:text-sm font-semibold tracking-tight leading-none">
+                  WebFlair Core Hub
+                </span>
+                <span className="mt-0.5 flex items-center gap-1 text-[9px] font-medium text-[#DBEAFE]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-ping" />
+                  Unified Architecture
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Animated Vertical Signal Connector */}
+          <div className="relative h-6 w-full flex items-center justify-center overflow-hidden" aria-hidden="true">
+            <div className="h-full w-[2px] bg-gradient-to-b from-[#0A4FE0]/60 to-[#CBD5E1]/40" />
+            <motion.span
+              animate={{ y: [-10, 14], opacity: [0, 1, 0] }}
+              transition={{ duration: 1.3, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute w-2 h-2 rounded-full bg-[#0A4FE0] shadow-[0_0_8px_#0A4FE0]"
+            />
           </div>
         </div>
 
-        {/* Tech Chips Grid */}
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { name: "MERN Stack", icon: SiReact, color: "#10AA50", desc: "Mongo/Node/React" },
-            { name: "PostgreSQL", icon: SiPostgresql, color: "#336791", desc: "Relational DB" },
-            { name: "Python", icon: SiPython, color: "#3776AB", desc: "AI & Automation" },
-            { name: "Flutter & RN", icon: SiFlutter, color: "#0284C7", desc: "iOS & Android" },
-            { name: "Landing & E-Com", icon: SiNextdotjs, color: "#0F172A", desc: "Next.js & SEO" },
-            { name: "Figma UI/UX", icon: SiFigma, color: "#F24E1E", desc: "Dashboards" },
-          ].map((item, idx) => {
+        {/* Responsive Tech Grid: 2 cols on Mobile, 3 cols on Tablet */}
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+          {mobileHubStacks.map((item, idx) => {
             const Icon = item.icon;
+            const isActive = activeStack === idx;
             return (
-              <div
-                key={idx}
-                className="bg-[#F8FAFC] p-2.5 rounded-xl flex items-center gap-2 border border-[#F1F5F9]"
+              <motion.button
+                type="button"
+                key={item.name}
+                onClick={() => setActiveStack(idx)}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={SCROLL_VIEWPORT}
+                transition={{ duration: 0.4, delay: idx * 0.05, ease: SMOOTH_EASE }}
+                whileTap={{ scale: 0.97 }}
+                className={`text-left p-2.5 sm:p-3 rounded-[12px] flex items-center gap-2 sm:gap-2.5 border transition-all duration-300 min-w-0 cursor-pointer ${
+                  isActive
+                    ? "bg-[#EFF6FF]/90 border-[#0A4FE0]/45 shadow-[0_8px_20px_-8px_rgba(10,79,224,0.28)] -translate-y-0.5"
+                    : "bg-[#F8FAFC] border-[#E2E8F0]/80 hover:border-[#CBD5E1]"
+                }`}
               >
                 <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-xs"
-                  style={{ backgroundColor: `${item.color}15`, color: item.color }}
+                  className="w-8 h-8 rounded-[8px] flex items-center justify-center flex-shrink-0 transition-transform duration-300"
+                  style={{
+                    backgroundColor: `${item.color}16`,
+                    color: item.color,
+                    transform: isActive ? "scale(1.06)" : "scale(1)",
+                  }}
                 >
-                  <Icon size={14} />
+                  <Icon size={15} />
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-[#0F172A]">{item.name}</p>
-                  <p className="text-[9px] font-medium text-[#64748B]">{item.desc}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[11px] sm:text-xs font-semibold text-[#0F172A] truncate leading-tight">
+                      {item.name}
+                    </p>
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0A4FE0] animate-ping flex-shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-[9.5px] sm:text-[10px] font-normal text-[#64748B] truncate mt-0.5">
+                    {item.desc}
+                  </p>
                 </div>
-              </div>
+              </motion.button>
             );
           })}
         </div>
       </div>
 
-    </div>
+    </motion.div>
   );
 };
 
@@ -814,12 +929,7 @@ const Services = ({ headingAs = "h2" }) => {
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.div {...revealUp(0, 20)}>
             {/* Pill Badge matching reference */}
             <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-4 shadow-sm border border-[#E2E8F0]/80">
               <span className="w-2 h-2 rounded-full bg-[#0A4FE0] animate-pulse" />
@@ -827,11 +937,11 @@ const Services = ({ headingAs = "h2" }) => {
             </div>
 
             <SectionHeading className="text-3xl sm:text-5xl lg:text-[54px] font-normal text-[#0F172A] tracking-[-0.03em] leading-[1.12]">
-              Services Built for <span className="text-[#0A4FE0]">Real Impact</span>
+              Software Crafted for <span className="text-[#0A4FE0]">Real Business Results</span>
             </SectionHeading>
 
             <p className="mt-4 text-base sm:text-lg text-[#64748B] font-normal leading-relaxed max-w-2xl mx-auto">
-              We design and construct production-grade CRM platforms, UI dashboards, high-converting landing & e-commerce pages, Python AI automation agents, and cross-platform mobile apps with SEO excellence.
+              We collaborate closely with your team to design and build dependable CRM platforms, dashboards, online stores, practical AI workflows, and mobile apps.
             </p>
           </motion.div>
         </div>
@@ -842,9 +952,9 @@ const Services = ({ headingAs = "h2" }) => {
         <TechFlowMap />
 
         {/* -------------------------------------------------------------
-            THE 3 CORE CAPABILITY CARDS (Side-by-Side Desktop & Responsive)
+            THE 3 CORE CAPABILITY CARDS (Responsive across Mobile, Tablet, Laptop, Desktop)
             ------------------------------------------------------------- */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-stretch">
           {coreServices.map((service, index) => {
             const Icon = service.icon;
             const Illustration = service.illustration;
@@ -852,12 +962,14 @@ const Services = ({ headingAs = "h2" }) => {
             return (
               <motion.div
                 key={service.id}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -8 }}
-                className="bg-white rounded-[2.5rem] p-6 sm:p-7 shadow-[0_15px_40px_-15px_rgba(15,23,42,0.07)] hover:shadow-[0_25px_60px_-15px_rgba(10,79,224,0.14)] transition-all duration-300 flex flex-col justify-between border border-[#F1F5F9] relative overflow-hidden group"
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={SCROLL_VIEWPORT}
+                transition={{ duration: 0.55, delay: index * 0.1, ease: SMOOTH_EASE }}
+                whileHover={{ y: -6, transition: { duration: 0.22, ease: SMOOTH_EASE } }}
+                className={`bg-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-7 shadow-[0_15px_40px_-15px_rgba(15,23,42,0.07)] hover:shadow-[0_25px_60px_-15px_rgba(10,79,224,0.14)] transition-all duration-300 flex flex-col justify-between border border-[#F1F5F9] relative overflow-hidden group ${
+                  index === 2 ? "md:col-span-2 lg:col-span-1" : ""
+                }`}
               >
                 <div>
                   
@@ -931,7 +1043,7 @@ const Services = ({ headingAs = "h2" }) => {
                   <div className="flex items-center justify-between pt-2">
                     <Link
                       to="/support"
-                      className="btn-sharp inline-flex items-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white px-5 py-2.5 rounded-xl text-xs font-semibold border border-[#0A4FE0]/80 shadow-sm hover:shadow-md group/btn"
+                      className="btn-sharp inline-flex items-center gap-2 bg-[#0A4FE0] hover:bg-[#0639A8] text-white px-5 py-2.5 rounded-[10px] text-xs font-semibold border border-[#0A4FE0]/80 shadow-sm hover:shadow-md group/btn"
                     >
                       <span>Explore Capability</span>
                       <FiArrowUpRight

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { motion as Motion } from "framer-motion";
 import { Building2 } from "lucide-react";
 import { getOptimizedImageUrl } from "./OptimizedImage";
+import { revealUp } from "../utils/motionPresets";
 
 const fallbackPartners = [
   {
@@ -59,18 +61,18 @@ const TrustedPartners = () => {
       <div className="relative max-w-[1600px] mx-auto px-4 sm:px-8">
         
         {/* HEADER WITH BLUE BACKGROUND & HIGH CONTRAST BADGE */}
-        <div className="text-center mb-8">
+        <Motion.div {...revealUp(0, 18)} className="text-center mb-8">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-white uppercase tracking-widest mb-2 bg-white/15 px-4 py-1.5 rounded-full border border-white/25 shadow-xs backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-            PROVEN CLIENT PARTNERSHIPS
+            CLIENT PARTNERSHIPS
           </div>
           <h3 className="text-sm sm:text-base md:text-lg font-medium tracking-widest uppercase text-white">
-            TRUSTED BY INDUSTRY LEADERS & INNOVATIVE COMPANIES
+            TRUSTED BY GROWING TEAMS &amp; BUSINESSES
           </h3>
-        </div>
+        </Motion.div>
 
         {/* MARQUEE CONTAINER */}
-        <div className="marquee-container w-full overflow-hidden flex relative py-2">
+        <Motion.div {...revealUp(0.1, 16)} className="marquee-container w-full overflow-hidden flex relative py-2">
           {/* Gradient Fades for Blue Background */}
           <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-28 md:w-40 bg-gradient-to-r from-[#0639A8] to-transparent z-10 pointer-events-none" />
           <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-28 md:w-40 bg-gradient-to-l from-[#0639A8] to-transparent z-10 pointer-events-none" />
@@ -108,7 +110,7 @@ const TrustedPartners = () => {
               );
             })}
           </div>
-        </div>
+        </Motion.div>
       </div>
 
       <style>{`

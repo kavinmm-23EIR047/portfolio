@@ -1,5 +1,6 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { SMOOTH_EASE, SCROLL_VIEWPORT, revealUp } from "../utils/motionPresets";
 import {
   FaPalette,
   FaRobot,
@@ -103,34 +104,34 @@ const features = [
   {
     number: "01",
     icon: FaPalette,
-    title: "Premium UI/UX Craftsmanship",
+    title: "Thoughtful UI/UX Craft",
     description:
-      "Every interface is designed with meticulous attention to detail, harmonious color palettes, fluid animations, and high conversion flow.",
-    mobileDesc: "Meticulous design systems and fluid animations.",
+      "Clean, readable interfaces designed around how real people work—with balanced layouts, smooth feedback, and clear customer journeys.",
+    mobileDesc: "Readable design systems and smooth UI.",
   },
   {
     number: "02",
     icon: FaRobot,
-    title: "Intelligent AI Automation",
+    title: "Practical AI Automation",
     description:
-      "Integrate custom AI workflows, automated data processing, and smart assistants directly into your operational stack.",
-    mobileDesc: "Custom AI workflows and smart assistants.",
+      "Helpful AI workflows, automated lead capture, and smart integrations built directly into your daily business operations.",
+    mobileDesc: "Practical AI workflows and smart tools.",
   },
   {
     number: "03",
     icon: FaRocket,
-    title: "Rapid Sprints & Deployment",
+    title: "Steady Sprints & Clear Milestones",
     description:
-      "Agile delivery cycles with CI/CD automation get your product to market at record speed without sacrificing code stability.",
-    mobileDesc: "Faster delivery with CI/CD automation.",
+      "Weekly progress updates and automated deployments help your team review early and launch on schedule without surprises.",
+    mobileDesc: "Clear milestones and steady delivery.",
   },
   {
     number: "04",
     icon: FaShieldAlt,
-    title: "Enterprise Architecture",
+    title: "Dependable Architecture",
     description:
-      "Robust React and Node.js microservices built for scalability, strict type safety, zero downtime, and ironclad security.",
-    mobileDesc: "Scalable, secure, and production-grade systems.",
+      "Well-structured React, Node.js, and PostgreSQL systems built for long-term maintainability, security, and smooth growth.",
+    mobileDesc: "Maintainable, secure, reliable systems.",
   },
 ];
 
@@ -138,8 +139,15 @@ const features = [
    WHY CHOOSE US COMPONENT (Royal Blue & Silver Gray Theme)
    ========================================================================= */
 const WhyChooseUs = () => {
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const platformY = useTransform(scrollYProgress, [0, 1], [22, -22]);
+
   return (
-    <section className="py-24 sm:py-32 px-5 md:px-10 lg:px-16 bg-[#0A4FE0] text-white relative overflow-hidden select-none">
+    <section ref={sectionRef} className="py-24 sm:py-32 px-5 md:px-10 lg:px-16 bg-[#0A4FE0] text-white relative overflow-hidden select-none">
       
       {/* Background Subtle Silver Geometric Grid */}
       <div
@@ -161,24 +169,19 @@ const WhyChooseUs = () => {
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: -15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.div {...revealUp(0, 20)}>
             {/* Pill Tag */}
             <div className="inline-flex items-center gap-2 bg-white/15 text-white text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase border border-white/20 backdrop-blur-md shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#CBD5E1] animate-pulse" />
-              THE WEBFLAIR STANDARD
+              WHY PARTNER WITH US
             </div>
 
             <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-normal text-white leading-[1.12] tracking-[-0.03em]">
-              Why Companies <span className="text-[#CBD5E1]">Choose Us</span>
+              Why Businesses <span className="text-[#CBD5E1]">Work With Us</span>
             </h2>
 
             <p className="mt-4 text-[#F1F5F9] text-base sm:text-lg lg:text-xl font-normal leading-relaxed max-w-2xl mx-auto">
-              We merge aesthetic precision with bulletproof software engineering to help ambitious teams outpace the competition.
+              We combine thoughtful design with dependable software engineering so your team gets tools people actually enjoy using.
             </p>
           </motion.div>
         </div>
@@ -254,9 +257,11 @@ const WhyChooseUs = () => {
             </circle>
           </svg>
 
-          {/* Central 3D Isometric Platform */}
+          {/* Central 3D Isometric Platform (Scroll Parallax) */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
-            <IsometricPlatform />
+            <motion.div style={{ y: platformY }}>
+              <IsometricPlatform />
+            </motion.div>
           </div>
 
           {/* 4 Quadrant Cards Grid */}
@@ -266,10 +271,10 @@ const WhyChooseUs = () => {
               return (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={SCROLL_VIEWPORT}
+                  transition={{ duration: 0.5, delay: index * 0.09, ease: SMOOTH_EASE }}
                   whileHover={{ y: -6, borderColor: "rgba(255, 255, 255, 0.6)" }}
                   className="bg-white/10 backdrop-blur-xl border border-white/20 p-7 sm:p-8 rounded-[2.2rem] shadow-[0_20px_45px_-10px_rgba(0,0,0,0.3)] flex flex-col justify-between transition-all duration-300 group hover:bg-white/15 hover:shadow-[0_0_35px_rgba(255,255,255,0.2)]"
                 >
@@ -295,7 +300,7 @@ const WhyChooseUs = () => {
 
                   <div className="flex items-center gap-2 text-xs font-medium text-[#CBD5E1] pt-4 border-t border-white/15">
                     <FaCheckCircle size={14} className="text-[#CBD5E1]" />
-                    <span>Production Certified</span>
+                    <span>Built for Reliability</span>
                   </div>
                 </motion.div>
               );
@@ -340,7 +345,7 @@ const WhyChooseUs = () => {
 
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#CBD5E1] pt-3 border-t border-white/15">
                   <FaCheckCircle size={12} />
-                  <span>Production Certified</span>
+                  <span>Built for Reliability</span>
                 </div>
               </motion.div>
             );

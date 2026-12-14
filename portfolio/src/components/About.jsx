@@ -4,6 +4,7 @@ import { FaTrophy, FaLaptopCode, FaBuilding, FaCheckCircle, FaStar, FaUserGradua
 import { Link } from "react-router-dom";
 import { Award, Cpu, HeartHandshake, ShieldCheck, Users } from "lucide-react";
 import { JourneyShowcase } from "./Hero";
+import { SMOOTH_EASE, SCROLL_VIEWPORT } from "../utils/motionPresets";
 
 const achievements = [
   { 
@@ -182,6 +183,6 @@ const principles = [
   { title: "Care in every detail", text: "From the first wireframe to support, quality is part of the process.", Icon: HeartHandshake },
 ];
 
-const About = () => <><JourneyShowcase compact /><section className="about-principles"><div className="about-principles-shell"><motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="about-lead"><span className="journey-eyebrow"><i />WHY WEBFLAIR</span><h2>Engineering partners who <em>care about the outcome.</em></h2><p>We bring together thoughtful design, dependable engineering, and a relationship-first approach to create digital products people enjoy using.</p><div className="about-rating"><Award /><span><b>Quality-led delivery</b><small>From strategy through support</small></span><ShieldCheck /></div></motion.div><div className="about-principle-grid">{principles.map(({ title, text, Icon }, index) => <motion.article key={title} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * .08 }}><span>{React.createElement(Icon, { size: 23 })}</span><h3>{title}</h3><p>{text}</p></motion.article>)}</div></div></section></>;
+const About = () => <><JourneyShowcase compact /><section className="about-principles"><div className="about-principles-shell"><motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={SCROLL_VIEWPORT} transition={{ duration: 0.55, ease: SMOOTH_EASE }} className="about-lead"><span className="journey-eyebrow"><i />WHY WEBFLAIR</span><h2>Engineering partners who <em>care about the outcome.</em></h2><p>We bring together thoughtful design, dependable engineering, and a relationship-first approach to create digital products people enjoy using.</p><div className="about-rating"><Award /><span><b>Quality-led delivery</b><small>From strategy through support</small></span><ShieldCheck /></div></motion.div><div className="about-principle-grid">{principles.map(({ title, text, Icon }, index) => <motion.article key={title} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={SCROLL_VIEWPORT} transition={{ duration: 0.5, delay: index * .08, ease: SMOOTH_EASE }} whileHover={{ y: -4 }}><span>{React.createElement(Icon, { size: 23 })}</span><h3>{title}</h3><p>{text}</p></motion.article>)}</div></div></section></>;
 
 export default About;

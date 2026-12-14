@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import "./index.css";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import ScrollProgressBar from "./components/ScrollProgressBar";
 import Home from "./pages/Home";
 const CompanyChatbot = lazy(() => import("./components/CompanyChatbot"));
 
@@ -56,6 +58,7 @@ const AppContent = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden font-sans flex flex-col bg-[#F1F5F9]">
+      {!isAdminRoute && <ScrollProgressBar />}
       <div className="relative z-10 flex-1 flex flex-col">
         {!isAdminRoute && <Header />}
 
@@ -81,10 +84,12 @@ const AppContent = () => {
 
 const App = () => {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <AppContent />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <AppContent />
+      </BrowserRouter>
+    </MotionConfig>
   );
 };
 

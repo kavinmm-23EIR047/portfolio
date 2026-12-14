@@ -4,6 +4,7 @@ import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { motion } from "framer-motion";
+import { SMOOTH_EASE, SCROLL_VIEWPORT } from "../utils/motionPresets";
 import {
   FaReact,
   FaServer,
@@ -77,10 +78,10 @@ const Expertise = () => {
 
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: -15 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
           className="text-center mb-16"
         >
           <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#E2E8F0]/80">

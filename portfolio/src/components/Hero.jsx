@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { SMOOTH_EASE, SCROLL_VIEWPORT, revealUp } from "../utils/motionPresets";
 import { FaArrowRight, FaRocket, FaBriefcase, FaSmile, FaHeadset, FaBolt } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import {
@@ -39,9 +40,9 @@ const services = [
 
 const legacyStats = (projectCount) => [
   { icon: FaRocket, value: "1+", label: "Years building digital products" },
-  { icon: FaBriefcase, value: projectCount === null ? "—" : String(projectCount), label: "Projects completed" },
-  { icon: FaSmile, value: "98%", label: "Clients who return" },
-  { icon: FaHeadset, value: "24/7", label: "Someone's awake" },
+  { icon: FaBriefcase, value: projectCount === null ? "—" : String(projectCount), label: "Projects delivered" },
+  { icon: FaSmile, value: "98%", label: "Clients who come back" },
+  { icon: FaHeadset, value: "24/7", label: "Dedicated support" },
 ];
 
 const float = (delay = 0, distance = 8, duration = 4) => ({
@@ -189,6 +190,15 @@ const DashboardMockup = () => {
 
 const LegacyHero = () => {
   const [projectCount, setProjectCount] = useState(null);
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const dashboardY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const robotY = useTransform(scrollYProgress, [0, 1], [0, -52]);
+  const stickerTopY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const stickerBottomY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -207,7 +217,7 @@ const LegacyHero = () => {
   }, []);
 
   return (
-    <section className="hero-landing relative w-full pt-8 pb-14 sm:pb-20 lg:pt-12 lg:pb-24 bg-[#0A4FE0] overflow-hidden">
+    <section ref={heroRef} className="hero-landing relative w-full pt-8 pb-14 sm:pb-20 lg:pt-12 lg:pb-24 bg-[#0A4FE0] overflow-hidden">
       {/* Matte overlay paper-texture & subtle grid effect */}
       <div
         className="absolute inset-0 opacity-[0.06] mix-blend-overlay pointer-events-none"
@@ -291,7 +301,7 @@ const LegacyHero = () => {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="hero-landing-description text-[#F1F5F9] text-base sm:text-xl md:text-2xl max-w-xl mb-8 sm:mb-10 leading-relaxed font-normal"
             >
-              Human-led software engineering and practical AI solutions for businesses in Coimbatore, Tiruppur and the wider Kongu region. We also serve clients in Chennai, Madurai, Bengaluru (Bangalore), Hyderabad, Mumbai and across India, building CRM, web, e-commerce and mobile products.
+              We partner with growing businesses in Coimbatore, Tiruppur, and across the Kongu region—along with clients in Chennai, Madurai, Bengaluru (Bangalore), Hyderabad, Mumbai, and nationwide—to build dependable CRM, web, e-commerce, mobile, and practical AI products.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -303,14 +313,14 @@ const LegacyHero = () => {
             >
               <Link
                 to="/support"
-                className="btn-sharp group flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold px-4 sm:px-7 py-3.5 sm:py-4 rounded-xl border border-white/80 text-xs sm:text-sm shadow-[0_14px_30px_-10px_rgba(0,0,0,0.28)] whitespace-nowrap"
+                className="btn-sharp group flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold px-4 sm:px-7 py-3.5 sm:py-4 rounded-[10px] border border-white/80 text-xs sm:text-sm shadow-[0_14px_30px_-10px_rgba(0,0,0,0.28)] whitespace-nowrap"
               >
                 <span>Start a project</span>
-                <FaArrowRight size={12} className="hidden xs:inline-block transition-transform duration-200 group-hover:translate-x-1" />
+                <FaArrowRight size={12} className="hidden sm:inline-block transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
               <Link
                 to="/products"
-                className="btn-sharp flex items-center justify-center gap-1.5 sm:gap-2 text-white font-medium border border-white/35 bg-white/[0.06] hover:bg-white/15 hover:border-white/60 px-4 sm:px-7 py-3.5 sm:py-4 rounded-xl text-xs sm:text-sm whitespace-nowrap backdrop-blur-sm"
+                className="btn-sharp flex items-center justify-center gap-1.5 sm:gap-2 text-white font-medium border border-white/35 bg-white/[0.06] hover:bg-white/15 hover:border-white/60 px-4 sm:px-7 py-3.5 sm:py-4 rounded-[10px] text-xs sm:text-sm whitespace-nowrap backdrop-blur-sm"
               >
                 <span>See our work</span>
               </Link>
@@ -319,45 +329,55 @@ const LegacyHero = () => {
 
           {/* ============ RIGHT: COLLAGE (DASHBOARD + ROBOT + STICKERS) ============ */}
           <div className="hero-dashboard-visual relative w-full h-[300px] xs:h-[350px] sm:h-[440px] md:h-[480px] lg:h-[540px] xl:h-[580px] flex items-center justify-center my-4 lg:my-0 select-none">
-            {/* Dashboard Mockup Card */}
+            {/* Dashboard Mockup Card (Scroll Parallax) */}
             <motion.div
               initial={{ opacity: 0, scale: 0.92, rotate: -8 }}
               animate={{ opacity: 1, scale: 1, rotate: -4 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+              transition={{ duration: 0.65, delay: 0.2, ease: SMOOTH_EASE }}
               className="absolute w-[88%] xs:w-[84%] sm:w-[78%] lg:w-[78%] aspect-[4/3] z-10"
-              style={{ top: "2%", left: "1%" }}
+              style={{ top: "2%", left: "1%", y: dashboardY }}
             >
               <DashboardMockup />
             </motion.div>
 
-            {/* Robot Illustration - Nudged to bottom-right on mobile/tab so dashboard content stays visible */}
-            <div
+            {/* Robot Illustration - Scroll Parallax Depth */}
+            <motion.div
               className="absolute w-[38%] xs:w-[36%] sm:w-[34%] lg:w-[44%] aspect-[240/260] z-20 pointer-events-none"
-              style={{ bottom: "-8%", right: "-4%" }}
+              style={{ bottom: "-8%", right: "-4%", y: robotY }}
             >
               <RobotIllustration />
-            </div>
+            </motion.div>
 
             {/* Floating Sticker: Live Badge */}
             <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ delay: 0.7, duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[0%] right-[2%] sm:right-[4%] bg-white rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3.5 shadow-2xl flex items-center gap-2.5 sm:gap-3 border border-white/20 z-30"
+              style={{ y: stickerTopY }}
+              className="absolute top-[0%] right-[2%] sm:right-[4%] z-30"
             >
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute h-full w-full rounded-full bg-[#0A4FE0] opacity-60" />
-                <span className="relative rounded-full h-2.5 w-2.5 bg-[#0A4FE0]" />
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#0A4FE0]">Shipping live</span>
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ delay: 0.7, duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+                className="bg-white rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3.5 shadow-2xl flex items-center gap-2.5 sm:gap-3 border border-white/20"
+              >
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute h-full w-full rounded-full bg-[#0A4FE0] opacity-60" />
+                  <span className="relative rounded-full h-2.5 w-2.5 bg-[#0A4FE0]" />
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-[#0A4FE0]">Shipping live</span>
+              </motion.div>
             </motion.div>
 
             {/* Floating Sticker: Bolt / Automation */}
             <motion.div
-              animate={{ rotate: 8, y: [0, 10, 0] }}
-              transition={{ delay: 0.85, duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-              className="hero-automation-sticker absolute bottom-[4%] left-[-1%] sm:left-[-3%] bg-[#CBD5E1] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-2xl z-30"
+              style={{ y: stickerBottomY }}
+              className="hero-automation-sticker absolute bottom-[4%] left-[-1%] sm:left-[-3%] z-30"
             >
-              <FaBolt className="text-[#0A4FE0]" size={20} />
+              <motion.div
+                animate={{ rotate: 8, y: [0, 10, 0] }}
+                transition={{ delay: 0.85, duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
+                className="bg-[#CBD5E1] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-2xl"
+              >
+                <FaBolt className="text-[#0A4FE0]" size={20} />
+              </motion.div>
             </motion.div>
           </div>
 
@@ -464,7 +484,32 @@ const industries = [
   { title: "Teams & Operations", copy: "Automation that removes manual work and creates momentum." },
 ];
 
-const IndustryFocus = () => <section className="hero-industry-focus"><div className="hero-industry-shell"><div className="hero-industry-heading"><span>INDUSTRIES WE SUPPORT</span><h2>Built around the way your business works.</h2></div><div className="hero-industry-grid">{industries.map(({ title, copy }, index) => <motion.article key={title} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * .07 }}><b>0{index + 1}</b><h3>{title}</h3><p>{copy}</p></motion.article>)}</div></div></section>;
+const IndustryFocus = () => (
+  <section className="hero-industry-focus">
+    <div className="hero-industry-shell">
+      <motion.div {...revealUp(0, 20)} className="hero-industry-heading">
+        <span>INDUSTRIES WE SUPPORT</span>
+        <h2>Built around the way your business works.</h2>
+      </motion.div>
+      <div className="hero-industry-grid">
+        {industries.map(({ title, copy }, index) => (
+          <motion.article
+            key={title}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.5, delay: index * 0.08, ease: SMOOTH_EASE }}
+            whileHover={{ y: -4, transition: { duration: 0.2 } }}
+          >
+            <b>0{index + 1}</b>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </motion.article>
+        ))}
+      </div>
+    </div>
+  </section>
+);
 
 const Hero = () => <><LegacyHero /><IndustryFocus /></>;
 

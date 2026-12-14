@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { motion as Motion } from "framer-motion";
+import { revealUp, revealScale } from "../utils/motionPresets";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
@@ -137,18 +139,18 @@ const Reviews = () => {
       <div className="max-w-6xl mx-auto relative z-10">
 
         {/* Section Header */}
-        <div className="text-center mb-16 flex flex-col items-center">
+        <Motion.div {...revealUp(0, 20)} className="text-center mb-16 flex flex-col items-center">
           <div className="inline-flex items-center gap-2 bg-white text-[#0A4FE0] text-xs font-semibold px-5 py-2 rounded-full tracking-widest mb-6 uppercase shadow-sm border border-[#CBD5E1]">
             <span className="w-2 h-2 rounded-full bg-[#0A4FE0]" />
             Verified Client Reviews
           </div>
           
           <h2 className="text-4xl sm:text-5xl font-normal text-[#0F172A] leading-tight tracking-[-0.03em]">
-            Trusted by Founders & Teams
+            What Our Clients Say
           </h2>
           
           <p className="text-base sm:text-lg text-[#64748B] font-normal mt-3 max-w-xl">
-            Real feedback from clients who partner with us for scalable software and digital growth.
+            Honest feedback from founders and business owners we&apos;ve partnered with across software, web, and automation projects.
           </p>
 
           {/* Rating Pill Bar */}
@@ -163,13 +165,14 @@ const Reviews = () => {
             href={COMPANY.reviewLink} 
             target="_blank" 
             rel="noopener noreferrer"
-            className="btn-sharp mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold text-white bg-[#0A4FE0] hover:bg-[#0639A8] border border-[#0A4FE0] shadow-md"
+            className="btn-sharp mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-[10px] text-xs font-semibold text-white bg-[#0A4FE0] hover:bg-[#0639A8] border border-[#0A4FE0] shadow-md"
           >
             + Write a Review
           </a>
-        </div>
+        </Motion.div>
 
         {/* Swiper Carousel */}
+        <Motion.div {...revealScale(0.1, 0.97)}>
         <Swiper
           modules={[Pagination, Autoplay]}
           spaceBetween={24}
@@ -231,6 +234,7 @@ const Reviews = () => {
             </SwiperSlide>
           ))}
         </Swiper>
+        </Motion.div>
       </div>
     </section>
   );

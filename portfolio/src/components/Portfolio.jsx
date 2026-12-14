@@ -8,6 +8,7 @@ import {
   FiEye,
 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
+import { SMOOTH_EASE, SCROLL_VIEWPORT, revealUp, revealScale } from "../utils/motionPresets";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -192,24 +193,19 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
             SECTION HEADER
             ========================================================================= */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 px-2">
-          <motion.div
-            initial={{ opacity: 0, y: -15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.div {...revealUp(0, 20)}>
             {/* Featured Tag */}
             <div className="inline-flex items-center gap-2 bg-[#0040BD]/75 text-white text-[10px] sm:text-[11px] font-semibold px-4 sm:px-5 py-1.5 sm:py-2 rounded-full tracking-widest mb-4 sm:mb-6 uppercase border border-white/20 backdrop-blur-md shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              FEATURED CASE STUDIES
+              CLIENT WORK
             </div>
 
             <SectionHeading className="text-3xl sm:text-5xl lg:text-[56px] font-normal text-white leading-[1.1] tracking-[-0.03em] mb-3 sm:mb-4">
-              Selected Client Projects
+              Selected Client Work
             </SectionHeading>
 
             <p className="text-white/80 text-xs sm:text-base lg:text-lg font-normal leading-relaxed max-w-2xl mx-auto">
-              Explore our track record of shipping fast, scalable CRM systems, UI dashboards, e-commerce stores, and AI automations.
+              A closer look at the CRM systems, dashboards, e-commerce stores, and automation workflows we&apos;ve built with businesses and founders.
             </p>
               {loadError && (
                 <p role="status" className="mt-3 text-xs text-white/70">
@@ -222,30 +218,34 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
         {/* =========================================================================
             CATEGORY FILTER CAPSULES WITH ICONS
             ========================================================================= */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8 sm:mb-12 px-2">
+        <motion.div
+          {...revealUp(0.08, 16)}
+          className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2 sm:gap-2.5 mb-8 sm:mb-12 px-2 max-w-md sm:max-w-none mx-auto"
+        >
           {filterCategories.map((category) => {
             const isActive = activeFilter === category;
             return (
               <button
                 key={category}
                 onClick={() => setActiveFilter(category)}
-                className={`relative inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-[10px] text-[11px] sm:text-xs font-medium transition-all duration-200 cursor-pointer border ${
+                className={`relative inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-[10px] text-[11px] sm:text-xs font-medium transition-all duration-200 cursor-pointer border min-w-0 ${
                   isActive
                     ? "bg-white text-[#0057FF] border-white shadow-lg"
                     : "bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md"
                 }`}
               >
-                <FiGrid size={13} className={isActive ? "text-[#0057FF]" : "text-white"} />
-                <span>{category === "all" ? "All Projects" : category}</span>
+                <FiGrid size={13} className={`flex-shrink-0 ${isActive ? "text-[#0057FF]" : "text-white"}`} />
+                <span className="truncate">{category === "all" ? "All Projects" : category}</span>
               </button>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* =========================================================================
             3D PERSPECTIVE COVERFLOW CAROUSEL (CLEAN, INTERACTIVE & CLICKABLE)
             ========================================================================= */}
-        <div
+        <motion.div
+          {...revealScale(0.12, 0.97)}
           ref={sliderRef}
           className="relative w-full overflow-hidden sm:overflow-visible py-2"
           onTouchStart={handleTouchStart}
@@ -417,7 +417,7 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
                               <motion.div
                                 whileHover={{ y: -1.5 }}
                                 whileTap={{ scale: 0.97 }}
-                                className="btn-sharp bg-white text-[#0057FF] group-hover:bg-[#0047D4] group-hover:text-white border border-white px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-xl font-semibold text-[10px] xs:text-xs sm:text-sm shadow-2xl flex items-center gap-1.5 sm:gap-2 transition-all duration-200 whitespace-nowrap"
+                                className="btn-sharp bg-white text-[#0057FF] group-hover:bg-[#0047D4] group-hover:text-white border border-white px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-[10px] font-semibold text-[10px] sm:text-sm shadow-2xl flex items-center gap-1.5 sm:gap-2 transition-all duration-200 whitespace-nowrap"
                               >
                                 <span>Visit Live Site</span>
                                 <FiArrowRight size={13} strokeWidth={2.5} className="group-hover:translate-x-1 transition-transform" />
@@ -563,35 +563,35 @@ const LegacyPortfolio = ({ headingAs = "h2" }) => {
                   {activeProject.description}
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                <div className={activeProject.website ? "grid grid-cols-2 sm:flex sm:flex-row items-center justify-center gap-2.5 sm:gap-4 w-full max-w-md sm:max-w-none mx-auto" : "flex items-center justify-center"}>
                   {activeProject.website && (
                     <a
                       href={activeProject.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-sharp inline-flex items-center gap-2 sm:gap-2.5 bg-white text-[#0057FF] hover:bg-[#F1F5F9] font-semibold text-xs sm:text-base px-7 sm:px-9 py-3.5 sm:py-4 rounded-xl border border-white/80 shadow-[0_15px_35px_-5px_rgba(0,0,0,0.3)] group cursor-pointer"
+                      className="btn-sharp inline-flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white text-[#0057FF] hover:bg-[#F1F5F9] font-semibold text-[11px] sm:text-base px-3 sm:px-9 py-3 sm:py-4 rounded-[10px] border border-white/80 shadow-[0_15px_35px_-5px_rgba(0,0,0,0.3)] group cursor-pointer whitespace-nowrap min-w-0"
                     >
-                      <span>Open Live Website</span>
+                      <span className="truncate">Open Live Website</span>
                       <FiArrowRight
-                        size={16}
+                        size={14}
                         strokeWidth={2.5}
-                        className="group-hover:translate-x-1 transition-transform"
+                        className="flex-shrink-0 group-hover:translate-x-1 transition-transform"
                       />
                     </a>
                   )}
 
                   <Link
                     to="/support"
-                    className="btn-sharp inline-flex items-center gap-2 text-white hover:text-white bg-white/10 hover:bg-white/20 border border-white/35 font-medium text-xs sm:text-base px-7 sm:px-8 py-3.5 sm:py-4 rounded-xl backdrop-blur-md"
+                    className="btn-sharp inline-flex items-center justify-center gap-1.5 sm:gap-2 text-white hover:text-white bg-white/10 hover:bg-white/20 border border-white/35 font-medium text-[11px] sm:text-base px-3 sm:px-8 py-3 sm:py-4 rounded-[10px] backdrop-blur-md whitespace-nowrap min-w-0"
                   >
-                    <span>Request Similar Project</span>
-                    <ArrowUpRight size={16} />
+                    <span className="truncate">Request Similar Project</span>
+                    <ArrowUpRight size={14} className="flex-shrink-0" />
                   </Link>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
