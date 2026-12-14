@@ -215,6 +215,11 @@ const Footer = () => {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/products#olaibooks" className="hover:text-white hover:translate-x-1 inline-block transition-all">
+                    Olaibooks Billing POS
+                  </Link>
+                </li>
+                <li>
                   <Link to="/products" className="hover:text-white hover:translate-x-1 inline-block transition-all">
                     Client Work &amp; Products
                   </Link>

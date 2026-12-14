@@ -127,17 +127,19 @@ const megaSections = [
   },
   {
     id: "products",
-    label: "SaaS Templates",
+    label: "SaaS & Products",
     Icon: FaCube,
-    title: "SaaS Products & Templates",
-    description: "A faster path to launch with adaptable product foundations built for modern teams.",
+    title: "Olaibooks & SaaS Products",
+    description: "Ready-to-deploy business software led by Olaibooks offline POS & billing, alongside adaptable SaaS foundations.",
+    ctaTo: "/products#olaibooks",
+    ctaLabel: "Explore Olaibooks & SaaS products",
     features: [
-      ["Starter Kits", "Launch with strong foundations."],
-      ["Dashboard Templates", "Polished, practical interfaces."],
-      ["Auth & Billing", "Essential SaaS flows included."],
-      ["API Foundations", "Built to extend with confidence."],
-      ["Deployment Setup", "Ready for your cloud workflow."],
-      ["Product Support", "Guidance after launch."],
+      ["Olaibooks Billing POS", "Offline-first checkout & stock control.", "/products#olaibooks"],
+      ["Starter Kits", "Launch with strong foundations.", "/products"],
+      ["Dashboard Templates", "Polished, practical interfaces.", "/products"],
+      ["Auth & Billing", "Essential SaaS flows included.", "/services"],
+      ["API Foundations", "Built to extend with confidence.", "/services"],
+      ["Deployment Setup", "Ready for your cloud workflow.", "/services"],
     ],
   },
   {
@@ -379,10 +381,10 @@ const Header = () => {
                       {activeMega.description}
                     </p>
                     <div className="mt-5 xl:mt-6 grid grid-cols-2 gap-x-4 xl:gap-x-6 gap-y-3 xl:gap-y-4">
-                      {activeMega.features.map(([title, copy]) => (
+                      {activeMega.features.map(([title, copy, featureTo]) => (
                         <Link
                           key={title}
-                          to="/services"
+                          to={featureTo || "/services"}
                           onClick={() => setDropdownOpen(false)}
                           className="group flex items-start gap-2.5 xl:gap-3 min-w-0 p-2 -m-2 rounded-[10px] hover:bg-[#f4f8ff] transition-colors"
                         >
@@ -402,11 +404,11 @@ const Header = () => {
                     </div>
                   </div>
                   <Link
-                    to="/services"
+                    to={activeMega.ctaTo || "/services"}
                     onClick={() => setDropdownOpen(false)}
                     className="mt-6 inline-flex items-center gap-2 text-xs xl:text-sm font-semibold text-[#0956ed] hover:gap-3 transition-all w-fit"
                   >
-                    View all {activeMega.label.toLowerCase()} solutions <ArrowRight size={15} />
+                    {activeMega.ctaLabel || `View all ${activeMega.label.toLowerCase()} solutions`} <ArrowRight size={15} />
                   </Link>
                 </section>
 

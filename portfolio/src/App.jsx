@@ -17,10 +17,27 @@ const ServicesPage = lazy(() => import("./pages/ServicesPage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
+    if (hash) {
+      const id = hash.replace(/^#/, "");
+      let attempts = 0;
+      const scrollToAnchor = () => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (attempts < 10) {
+          attempts += 1;
+          window.setTimeout(scrollToAnchor, 80);
+        }
+      };
+      scrollToAnchor();
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [pathname]);
+  }, [pathname, hash]);
   return null;
 };
 

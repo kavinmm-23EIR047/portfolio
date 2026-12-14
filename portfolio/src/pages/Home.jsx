@@ -31,6 +31,7 @@ import Hero from "../components/Hero";
 import TrustedPartners from "../components/TrustedPartners";
 import Services from "../components/Services";
 import Portfolio from "../components/Portfolio";
+import OlaibooksShowcase from "../components/OlaibooksShowcase";
 import Reviews from "../components/Reviews";
 import FAQ from "../components/FAQ";
 import Seo from "../components/Seo";
@@ -489,6 +490,7 @@ const Home = () => {
       <HomeInteractiveSpectrum />
       <Services />
       <Portfolio />
+      <OlaibooksShowcase compact />
       <Reviews />
       <FAQ />
     </div>
