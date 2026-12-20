@@ -44,6 +44,22 @@ const heroProductStats = [
   { icon: CircleDollarSign, value: "One workspace", label: "Bills, KOTs, holds & payments" },
 ];
 
+const legacyServices = [
+  "CRM & UI Dashboards",
+  "Landing & E-Commerce",
+  "AI Automation Agents",
+  "SEO Optimization",
+  "MERN & Postgres",
+  "Flutter & React Native",
+];
+
+const legacyStats = [
+  { icon: FaRocket, value: "1+", label: "Years building digital products" },
+  { icon: FaBriefcase, value: "50+", label: "Projects delivered" },
+  { icon: FaSmile, value: "98%", label: "Clients who come back" },
+  { icon: FaHeadset, value: "24/7", label: "Dedicated support" },
+];
+
 const float = (delay = 0, distance = 8, duration = 4) => ({
   animate: { y: [0, -distance, 0] },
   transition: { duration, repeat: Infinity, ease: "easeInOut", delay },
@@ -343,13 +359,105 @@ const OlaibooksHeroSlideshow = () => {
   );
 };
 
+const LegacyAgencySlide = () => (
+  <motion.div
+    key="agency-hero"
+    initial={{ opacity: 0, x: -24 }}
+    animate={{ opacity: 1, x: 0 }}
+    exit={{ opacity: 0, x: 24 }}
+    transition={{ duration: 0.42, ease: SMOOTH_EASE }}
+  >
+    <div className="hero-main-grid grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-12 items-center">
+      <div className="hero-landing-copy flex flex-col text-left">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="hero-service-pills flex flex-wrap gap-2 sm:gap-2.5 mb-6 sm:mb-7"
+        >
+          {legacyServices.map((service) => (
+            <span key={service} className="hero-service-pill text-[11px] sm:text-xs md:text-sm font-medium uppercase tracking-wider text-white bg-white/[0.15] border border-white/20 rounded-full px-4 sm:px-5 py-1.5 sm:py-2 shadow-sm backdrop-blur-sm">
+              {service}
+            </span>
+          ))}
+        </motion.div>
+
+        <motion.h1 className="hero-landing-title font-sans text-4xl sm:text-6xl md:text-6xl lg:text-[74px] xl:text-[80px] font-normal leading-[1.05] tracking-[-0.03em] mb-6">
+          <motion.span initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="block text-white mb-2 sm:mb-3">
+            We build
+          </motion.span>
+          <motion.span initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="hero-landing-title-accent relative inline-block text-[#CBD5E1]">
+            good software.
+            <svg className="absolute -bottom-2 left-0 w-full" height="14" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true">
+              <motion.path d="M2 10 Q100 2 200 8 T398 6" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, delay: 0.8, ease: "easeOut" }} />
+            </svg>
+          </motion.span>
+        </motion.h1>
+
+        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }} className="hero-landing-description text-[#F1F5F9] text-base sm:text-xl md:text-2xl max-w-xl mb-8 sm:mb-10 leading-relaxed font-normal">
+          We partner with growing businesses to build dependable CRM, web, e-commerce, mobile, and practical AI products that are ready to grow with them.
+        </motion.p>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }} className="hero-landing-actions grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:items-center sm:gap-3.5 w-full sm:w-auto">
+          <Link to="/support" className="btn-sharp group flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold px-4 sm:px-7 py-3.5 sm:py-4 rounded-[10px] border border-white/80 text-xs sm:text-sm shadow-[0_14px_30px_-10px_rgba(0,0,0,0.28)] whitespace-nowrap">
+            <span>Start a project</span>
+            <FaArrowRight size={12} className="hidden sm:inline-block transition-transform duration-200 group-hover:translate-x-1" />
+          </Link>
+          <Link to="/products#olaibooks" className="btn-sharp flex items-center justify-center gap-1.5 sm:gap-2 text-white font-medium border border-white/35 bg-white/[0.06] hover:bg-white/15 hover:border-white/60 px-4 sm:px-7 py-3.5 sm:py-4 rounded-[10px] text-xs sm:text-sm whitespace-nowrap backdrop-blur-sm">
+            <span>Explore our products</span>
+          </Link>
+        </motion.div>
+      </div>
+
+      <div className="hero-dashboard-visual relative w-full h-[300px] xs:h-[350px] sm:h-[440px] md:h-[480px] lg:h-[540px] xl:h-[580px] flex items-center justify-center my-4 lg:my-0 select-none">
+        <motion.div initial={{ opacity: 0, scale: 0.92, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -4 }} transition={{ duration: 0.65, delay: 0.2, ease: SMOOTH_EASE }} className="absolute w-[88%] xs:w-[84%] sm:w-[78%] lg:w-[78%] aspect-[4/3] z-10" style={{ top: "2%", left: "1%" }}>
+          <DashboardMockup />
+        </motion.div>
+        <motion.div className="absolute w-[38%] xs:w-[36%] sm:w-[34%] lg:w-[44%] aspect-[240/260] z-20 pointer-events-none" style={{ bottom: "-8%", right: "-4%" }}>
+          <RobotIllustration />
+        </motion.div>
+        <motion.div className="absolute top-[0%] right-[2%] sm:right-[4%] z-30">
+          <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }} className="bg-white rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3.5 shadow-2xl flex items-center gap-2.5 sm:gap-3 border border-white/20">
+            <span className="relative flex h-2.5 w-2.5"><span className="animate-ping absolute h-full w-full rounded-full bg-[#0A4FE0] opacity-60" /><span className="relative rounded-full h-2.5 w-2.5 bg-[#0A4FE0]" /></span>
+            <span className="text-xs sm:text-sm font-semibold text-[#0A4FE0]">Shipping live</span>
+          </motion.div>
+        </motion.div>
+        <motion.div className="absolute bottom-[4%] left-[-1%] sm:left-[-3%] z-30">
+          <motion.div animate={{ rotate: 8, y: [0, 10, 0] }} transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }} className="bg-[#CBD5E1] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-2xl">
+            <FaBolt className="text-[#0A4FE0]" size={20} />
+          </motion.div>
+        </motion.div>
+      </div>
+    </div>
+
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.5 }} className="mt-8 sm:mt-14 lg:mt-16 w-full bg-white text-[#0F172A] rounded-2xl sm:rounded-[2.2rem] overflow-hidden shadow-[0_20px_40px_-10px_rgba(0,0,0,0.25)] border border-[#E2E8F0]">
+      <div className="grid grid-cols-4 divide-x divide-dashed divide-[#CBD5E1] w-full">
+        {legacyStats.map((stat) => {
+          const Icon = stat.icon;
+          return <div key={stat.label} className="p-2.5 xs:p-3.5 sm:p-6 lg:p-8 flex flex-col justify-center gap-1 min-w-0 text-left"><Icon className="text-[#0A4FE0] flex-shrink-0" size={14} /><p className="text-xs xs:text-sm sm:text-2xl lg:text-3xl font-medium text-[#0A4FE0] leading-none mt-0.5 truncate font-mono tabular-nums">{stat.value}</p><p className="text-[9px] xs:text-[10px] sm:text-xs font-medium text-[#64748B] leading-tight truncate sm:whitespace-normal">{stat.label}</p></div>;
+        })}
+      </div>
+    </motion.div>
+  </motion.div>
+);
+
 const LegacyHero = () => {
+  const [activeHeroSlide, setActiveHeroSlide] = useState(1);
+  const [heroPaused, setHeroPaused] = useState(false);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
   const dashboardY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+
+  useEffect(() => {
+    if (heroPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveHeroSlide((current) => (current + 1) % 2);
+    }, 8500);
+    return () => window.clearInterval(timer);
+  }, [heroPaused]);
 
   return (
     <section ref={heroRef} className="hero-landing relative w-full pt-8 pb-14 sm:pb-20 lg:pt-12 lg:pb-24 bg-[#0A4FE0] overflow-hidden">
@@ -374,6 +482,12 @@ const LegacyHero = () => {
       <div className="hero-landing-shell w-full max-w-[1600px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 relative z-10">
         
         {/* ============ MAIN TOP ROW (2 Cols on Desktop, 1 Col Stacked on Tablet/Mobile) ============ */}
+        <div onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
+          <AnimatePresence mode="wait" initial={false}>
+            {activeHeroSlide === 0 ? (
+              <LegacyAgencySlide />
+            ) : (
+              <motion.div key="olaibooks-hero" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.42, ease: SMOOTH_EASE }}>
         <div className="hero-main-grid grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-12 items-center">
           
           {/* ============ LEFT: HEADLINE + SERVICES + CTAS ============ */}
@@ -504,7 +618,27 @@ const LegacyHero = () => {
             })}
           </div>
         </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-7" role="tablist" aria-label="Hero sections">
+          <span className="mr-1 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-white/65 sm:inline">Choose a view</span>
+          {[{ label: "AK WebFlair", index: 0 }, { label: "Olaibooks", index: 1 }].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              role="tab"
+              aria-selected={activeHeroSlide === item.index}
+              onClick={() => setActiveHeroSlide(item.index)}
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all ${activeHeroSlide === item.index ? "border-white bg-white text-[#0A4FE0] shadow-lg" : "border-white/30 bg-white/10 text-white hover:border-white/60 hover:bg-white/20"}`}
+            >
+              {item.label}
+            </button>
+          ))}
+          <span className="text-[10px] font-medium text-white/55">Auto-switches every 8.5s</span>
+        </div>
       </div>
     </section>
   );
