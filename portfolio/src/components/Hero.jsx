@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { SMOOTH_EASE, SCROLL_VIEWPORT, revealUp } from "../utils/motionPresets";
 import { FaArrowRight, FaRocket, FaBriefcase, FaSmile, FaHeadset, FaBolt } from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -9,6 +9,9 @@ import {
   Bot,
   Braces,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  CircleDollarSign,
   Clock3,
   Code2,
   Compass,
@@ -18,10 +21,13 @@ import {
   Lightbulb,
   MapPin,
   Palette,
+  PackageCheck,
+  ReceiptText,
   Rocket,
   ShieldCheck,
   Sparkles,
   Users,
+  WifiOff,
 } from "lucide-react";
 
 /* ---------------------------------------------------------
@@ -29,20 +35,13 @@ import {
    (Desktop 1440px+, Tablet 768px-1024px, Mobile 375px)
 --------------------------------------------------------- */
 
-const services = [
-  "CRM & UI Dashboards",
-  "Landing & E-Commerce",
-  "AI Automation Agents",
-  "SEO Optimization",
-  "MERN & Postgres",
-  "Flutter & React Native",
-];
+const OLAIBOOKS_URL = "https://olaibooks.akwebflairtechnologies.in";
 
-const legacyStats = (projectCount) => [
-  { icon: FaRocket, value: "1+", label: "Years building digital products" },
-  { icon: FaBriefcase, value: projectCount === null ? "—" : String(projectCount), label: "Projects delivered" },
-  { icon: FaSmile, value: "98%", label: "Clients who come back" },
-  { icon: FaHeadset, value: "24/7", label: "Dedicated support" },
+const heroProductStats = [
+  { icon: WifiOff, value: "Offline-first", label: "Keep billing when internet drops" },
+  { icon: ReceiptText, value: "F1–F10", label: "Keyboard-first counter flow" },
+  { icon: PackageCheck, value: "Live stock", label: "Inventory stays in sync" },
+  { icon: CircleDollarSign, value: "One workspace", label: "Bills, KOTs, holds & payments" },
 ];
 
 const float = (delay = 0, distance = 8, duration = 4) => ({
@@ -188,33 +187,169 @@ const DashboardMockup = () => {
   );
 };
 
+const olaibooksHeroSlides = [
+  {
+    id: "billing",
+    eyebrow: "COUNTER VIEW",
+    title: "Bill in seconds.",
+    copy: "Search items, add quantities, and save every sale with a flow designed for busy counters.",
+    metrics: ["₹18,460", "128 bills", "99.9% ready"],
+    rows: [
+      ["Brownie × 2", "₹500", "Paid"],
+      ["Filter Coffee × 4", "₹240", "Paid"],
+      ["Assorted Box × 1", "₹480", "Pending"],
+    ],
+    Icon: ReceiptText,
+  },
+  {
+    id: "inventory",
+    eyebrow: "INVENTORY VIEW",
+    title: "Know what is moving.",
+    copy: "See stock counts while you sell, organize your catalog, and catch low-stock items before they become lost sales.",
+    metrics: ["248 items", "12 low stock", "+18.4% sales"],
+    rows: [
+      ["Brownie", "49 pcs", "Healthy"],
+      ["Filter Coffee", "120 pcs", "Healthy"],
+      ["Assorted Box", "8 pcs", "Reorder"],
+    ],
+    Icon: PackageCheck,
+  },
+  {
+    id: "operations",
+    eyebrow: "OPERATIONS VIEW",
+    title: "Keep the whole counter moving.",
+    copy: "Hold orders, send KOTs, split payments, and pick up exactly where you left off—even during a weak connection.",
+    metrics: ["3 held bills", "6 KOTs", "Offline safe"],
+    rows: [
+      ["Table 04 · KOT", "3 items", "In kitchen"],
+      ["Walk-in · Hold", "₹1,240", "Waiting"],
+      ["Table 02 · Split", "₹860", "2 payments"],
+    ],
+    Icon: WifiOff,
+  },
+];
+
+const OlaibooksHeroSlideshow = () => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const slide = olaibooksHeroSlides[activeSlide];
+
+  useEffect(() => {
+    if (isPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % olaibooksHeroSlides.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const moveSlide = (direction) => {
+    setActiveSlide((current) => (current + direction + olaibooksHeroSlides.length) % olaibooksHeroSlides.length);
+  };
+
+  return (
+    <div
+      className="relative w-full max-w-[600px] rounded-[1.5rem] sm:rounded-[2rem] bg-[#F8FAFC] p-3 sm:p-5 shadow-[0_28px_70px_-20px_rgba(2,12,40,0.48)] border border-white/70"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Olaibooks product preview"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") moveSlide(-1);
+        if (event.key === "ArrowRight") moveSlide(1);
+      }}
+      tabIndex={0}
+    >
+      <div className="flex items-center justify-between gap-3 px-1 pb-3 sm:px-2 sm:pb-4">
+        <div className="flex items-center gap-2">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          </span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0F172A] sm:text-xs">Olaibooks workspace</span>
+        </div>
+        <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0A4FE0] sm:text-[10px]">Live preview</span>
+      </div>
+
+      <div className="relative min-h-[310px] overflow-hidden rounded-[1.15rem] bg-[#0B1F4D] p-4 sm:min-h-[370px] sm:p-6">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[#1D6BFF]/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-[#22D3EE]/15 blur-3xl" />
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={slide.id}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={{ duration: 0.32, ease: SMOOTH_EASE }}
+            className="relative z-10"
+            aria-live="polite"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8DB8FF]">{slide.eyebrow}</p>
+                <h3 className="max-w-[390px] text-2xl font-medium leading-[1.06] tracking-[-0.04em] text-white sm:text-4xl">{slide.title}</h3>
+                <p className="mt-3 max-w-[410px] text-xs leading-relaxed text-[#C6D5F2] sm:text-sm">{slide.copy}</p>
+              </div>
+              <span className="hidden h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#8DB8FF] sm:flex">
+                <slide.Icon size={20} />
+              </span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
+              {slide.metrics.map((metric) => (
+                <div key={metric} className="rounded-xl border border-white/10 bg-white/[0.08] px-2.5 py-2.5 sm:px-3 sm:py-3">
+                  <p className="truncate text-[10px] font-medium text-white sm:text-xs">{metric}</p>
+                  <div className="mt-2 h-1 rounded-full bg-white/10"><span className="block h-full w-2/3 rounded-full bg-[#69A2FF]" /></div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 overflow-hidden rounded-xl border border-[#DCE8FA] bg-white shadow-[0_12px_28px_-15px_rgba(0,0,0,0.45)] sm:mt-4">
+              <div className="grid grid-cols-[1.45fr_.7fr_.7fr] border-b border-[#E8EEF7] bg-[#F8FAFC] px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7790B6] sm:px-4 sm:text-[10px]">
+                <span>Activity</span><span>Value</span><span>Status</span>
+              </div>
+              {slide.rows.map(([name, value, status]) => (
+                <div key={name} className="grid grid-cols-[1.45fr_.7fr_.7fr] items-center border-b border-[#EEF3F9] px-3 py-2.5 text-[10px] last:border-b-0 sm:px-4 sm:py-3 sm:text-xs">
+                  <span className="truncate font-semibold text-[#1A2B4F]">{name}</span>
+                  <span className="truncate text-[#607AA2]">{value}</span>
+                  <span className={`truncate font-semibold ${status === "Reorder" ? "text-amber-500" : status === "Pending" || status === "Waiting" ? "text-[#0A4FE0]" : "text-emerald-500"}`}>{status}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 px-1 pt-3 sm:px-2 sm:pt-4">
+        <div className="flex items-center gap-1.5" aria-label={`Slide ${activeSlide + 1} of ${olaibooksHeroSlides.length}`}>
+          {olaibooksHeroSlides.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveSlide(index)}
+              aria-label={`Show ${item.eyebrow.toLowerCase()}`}
+              aria-current={index === activeSlide ? "true" : undefined}
+              className={`h-1.5 rounded-full transition-all ${index === activeSlide ? "w-7 bg-[#0A4FE0]" : "w-1.5 bg-[#CBD5E1] hover:bg-[#94A3B8]"}`}
+            />
+          ))}
+        </div>
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => moveSlide(-1)} aria-label="Previous Olaibooks slide" className="grid h-8 w-8 place-items-center rounded-lg border border-[#E2E8F0] bg-white text-[#0A4FE0] transition-colors hover:bg-[#EFF6FF]"><ChevronLeft size={15} /></button>
+          <button type="button" onClick={() => moveSlide(1)} aria-label="Next Olaibooks slide" className="grid h-8 w-8 place-items-center rounded-lg border border-[#E2E8F0] bg-white text-[#0A4FE0] transition-colors hover:bg-[#EFF6FF]"><ChevronRight size={15} /></button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const LegacyHero = () => {
-  const [projectCount, setProjectCount] = useState(null);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
   const dashboardY = useTransform(scrollYProgress, [0, 1], [0, -34]);
-  const robotY = useTransform(scrollYProgress, [0, 1], [0, -52]);
-  const stickerTopY = useTransform(scrollYProgress, [0, 1], [0, -24]);
-  const stickerBottomY = useTransform(scrollYProgress, [0, 1], [0, 18]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const loadProjectCount = async () => {
-      try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL || ""}/api/projects`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Unable to load projects");
-        const projects = await response.json();
-        if (Array.isArray(projects)) setProjectCount(projects.length);
-      } catch (error) {
-        if (error.name !== "AbortError") setProjectCount(0);
-      }
-    };
-    loadProjectCount();
-    return () => controller.abort();
-  }, []);
 
   return (
     <section ref={heroRef} className="hero-landing relative w-full pt-8 pb-14 sm:pb-20 lg:pt-12 lg:pb-24 bg-[#0A4FE0] overflow-hidden">
@@ -250,7 +385,7 @@ const LegacyHero = () => {
               transition={{ duration: 0.5 }}
               className="hero-service-pills flex flex-wrap gap-2 sm:gap-2.5 mb-6 sm:mb-7"
             >
-              {services.map((s) => (
+              {["OLAIBOOKS", "OFFLINE-FIRST", "BILLING SaaS", "POS & INVENTORY"].map((s) => (
                 <span
                   key={s}
                   className="hero-service-pill text-[11px] sm:text-xs md:text-sm font-medium uppercase tracking-wider text-white bg-white/[0.15] border border-white/20 rounded-full px-4 sm:px-5 py-1.5 sm:py-2 shadow-sm backdrop-blur-sm"
@@ -270,7 +405,7 @@ const LegacyHero = () => {
                 transition={{ duration: 0.6, delay: 0.1 }}
                 className="block text-white mb-2 sm:mb-3"
               >
-                We build
+                Olaibooks makes
               </motion.span>
               <motion.span
                 initial={{ opacity: 0, y: 20 }}
@@ -278,7 +413,7 @@ const LegacyHero = () => {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="hero-landing-title-accent relative inline-block text-[#CBD5E1]"
               >
-                good software.
+                every sale count.
                 <svg className="absolute -bottom-2 left-0 w-full" height="14" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true">
                   <motion.path
                     d="M2 10 Q100 2 200 8 T398 6"
@@ -301,7 +436,7 @@ const LegacyHero = () => {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="hero-landing-description text-[#F1F5F9] text-base sm:text-xl md:text-2xl max-w-xl mb-8 sm:mb-10 leading-relaxed font-normal"
             >
-              We partner with growing businesses in Coimbatore, Tiruppur, and across the Kongu region—along with clients in Chennai, Madurai, Bengaluru (Bangalore), Hyderabad, Mumbai, and nationwide—to build dependable CRM, web, e-commerce, mobile, and practical AI products.
+              Olaibooks is an offline-first billing and POS SaaS for retail stores, cafés, bakeries, and growing businesses. Create bills in seconds, manage inventory, handle KOTs, holds, and split payments, then sync safely when you are back online.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -311,75 +446,34 @@ const LegacyHero = () => {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="hero-landing-actions grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:items-center sm:gap-3.5 w-full sm:w-auto"
             >
-              <Link
-                to="/support"
+              <a
+                href={OLAIBOOKS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-sharp group flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white text-[#0A4FE0] hover:bg-[#F1F5F9] font-semibold px-4 sm:px-7 py-3.5 sm:py-4 rounded-[10px] border border-white/80 text-xs sm:text-sm shadow-[0_14px_30px_-10px_rgba(0,0,0,0.28)] whitespace-nowrap"
               >
-                <span>Start a project</span>
+                <span>Open Olaibooks</span>
                 <FaArrowRight size={12} className="hidden sm:inline-block transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
+              </a>
               <Link
-                to="/products"
+                to="/products#olaibooks"
                 className="btn-sharp flex items-center justify-center gap-1.5 sm:gap-2 text-white font-medium border border-white/35 bg-white/[0.06] hover:bg-white/15 hover:border-white/60 px-4 sm:px-7 py-3.5 sm:py-4 rounded-[10px] text-xs sm:text-sm whitespace-nowrap backdrop-blur-sm"
               >
-                <span>See our work</span>
+                <span>See how it works</span>
               </Link>
             </motion.div>
           </div>
 
-          {/* ============ RIGHT: COLLAGE (DASHBOARD + ROBOT + STICKERS) ============ */}
-          <div className="hero-dashboard-visual relative w-full h-[300px] xs:h-[350px] sm:h-[440px] md:h-[480px] lg:h-[540px] xl:h-[580px] flex items-center justify-center my-4 lg:my-0 select-none">
-            {/* Dashboard Mockup Card (Scroll Parallax) */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, rotate: -8 }}
-              animate={{ opacity: 1, scale: 1, rotate: -4 }}
-              transition={{ duration: 0.65, delay: 0.2, ease: SMOOTH_EASE }}
-              className="absolute w-[88%] xs:w-[84%] sm:w-[78%] lg:w-[78%] aspect-[4/3] z-10"
-              style={{ top: "2%", left: "1%", y: dashboardY }}
-            >
-              <DashboardMockup />
-            </motion.div>
-
-            {/* Robot Illustration - Scroll Parallax Depth */}
-            <motion.div
-              className="absolute w-[38%] xs:w-[36%] sm:w-[34%] lg:w-[44%] aspect-[240/260] z-20 pointer-events-none"
-              style={{ bottom: "-8%", right: "-4%", y: robotY }}
-            >
-              <RobotIllustration />
-            </motion.div>
-
-            {/* Floating Sticker: Live Badge */}
-            <motion.div
-              style={{ y: stickerTopY }}
-              className="absolute top-[0%] right-[2%] sm:right-[4%] z-30"
-            >
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ delay: 0.7, duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
-                className="bg-white rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3.5 shadow-2xl flex items-center gap-2.5 sm:gap-3 border border-white/20"
-              >
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute h-full w-full rounded-full bg-[#0A4FE0] opacity-60" />
-                  <span className="relative rounded-full h-2.5 w-2.5 bg-[#0A4FE0]" />
-                </span>
-                <span className="text-xs sm:text-sm font-semibold text-[#0A4FE0]">Shipping live</span>
-              </motion.div>
-            </motion.div>
-
-            {/* Floating Sticker: Bolt / Automation */}
-            <motion.div
-              style={{ y: stickerBottomY }}
-              className="hero-automation-sticker absolute bottom-[4%] left-[-1%] sm:left-[-3%] z-30"
-            >
-              <motion.div
-                animate={{ rotate: 8, y: [0, 10, 0] }}
-                transition={{ delay: 0.85, duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-                className="bg-[#CBD5E1] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-2xl"
-              >
-                <FaBolt className="text-[#0A4FE0]" size={20} />
-              </motion.div>
-            </motion.div>
-          </div>
+          {/* ============ RIGHT: OLAIBOOKS PRODUCT SLIDESHOW ============ */}
+          <motion.div
+            className="hero-dashboard-visual relative w-full min-h-[380px] sm:min-h-[470px] lg:min-h-[540px] flex items-center justify-center my-4 lg:my-0 select-none"
+            style={{ y: dashboardY }}
+            initial={{ opacity: 0, scale: 0.94, rotate: -2 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.65, delay: 0.2, ease: SMOOTH_EASE }}
+          >
+            <OlaibooksHeroSlideshow />
+          </motion.div>
 
         </div>
 
@@ -391,7 +485,7 @@ const LegacyHero = () => {
           className="mt-8 sm:mt-14 lg:mt-16 w-full bg-white text-[#0F172A] rounded-2xl sm:rounded-[2.2rem] overflow-hidden shadow-[0_20px_40px_-10px_rgba(0,0,0,0.25)] border border-[#E2E8F0]"
         >
           <div className="grid grid-cols-4 divide-x divide-dashed divide-[#CBD5E1] w-full">
-            {legacyStats(projectCount).map((s) => {
+            {heroProductStats.map((s) => {
               const Icon = s.icon;
               return (
                 <div

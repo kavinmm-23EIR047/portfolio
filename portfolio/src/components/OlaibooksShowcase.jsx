@@ -18,7 +18,7 @@ import {
 import { FaWhatsapp } from "react-icons/fa";
 import { SMOOTH_EASE, SCROLL_VIEWPORT, revealUp, revealScale } from "../utils/motionPresets";
 
-const OLAIBOOKS_URL = (import.meta.env.VITE_OLAIBOOKS_URL || "").trim();
+const OLAIBOOKS_URL = (import.meta.env.VITE_OLAIBOOKS_URL || "https://olaibooks.akwebflairtechnologies.in").trim();
 
 const shortcuts = [
   { key: "F1", label: "Search items" },
