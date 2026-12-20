@@ -876,22 +876,22 @@ const CompanyChatbot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 15, scale: 0.95 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed bottom-[4.8rem] right-3 left-3 sm:left-auto sm:right-0 sm:bottom-[4.5rem] w-auto sm:w-[430px] max-w-[calc(100vw-1.5rem)] h-[min(590px,calc(100vh-6.5rem))] bg-white rounded-2xl shadow-[0_25px_65px_-10px_rgba(10,79,224,0.3)] border border-[#CBD5E1] flex flex-col overflow-hidden"
+            className="fixed bottom-[4.5rem] right-3 left-3 sm:left-auto sm:right-0 sm:bottom-[4.25rem] w-auto sm:w-[430px] max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-5.5rem)] bg-white rounded-[22px] shadow-[0_22px_60px_-18px_rgba(15,23,42,0.32)] border border-[#D7E2F0] flex flex-col overflow-hidden"
           >
             {/* WINDOW HEADER */}
-            <header className="bg-gradient-to-r from-[#0639A8] via-[#0A4FE0] to-[#1E6BFF] text-white px-3.5 py-3 flex items-center justify-between gap-2.5 flex-shrink-0 shadow-md">
+            <header className="bg-gradient-to-r from-[#07399E] to-[#0A5AEF] text-white px-4 py-3 flex items-center justify-between gap-3 flex-shrink-0">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="relative w-9 h-9 rounded-[10px] bg-white/20 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30 flex-shrink-0">
+                <div className="relative w-10 h-10 rounded-[13px] bg-white/15 text-white flex items-center justify-center border border-white/25 flex-shrink-0">
                   <AIRobotAvatar className="w-7 h-7" />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#10B981] border-2 border-white animate-pulse" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#22C55E] border-2 border-[#0A5AEF]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[13px] font-medium tracking-tight text-white flex items-center gap-1.5 leading-tight">
+                  <h3 className="text-[13px] font-semibold tracking-tight text-white flex items-center gap-1.5 leading-tight">
                     <span className="truncate">WebFlair AI Lead Agent</span>
                     <BrainCircuit size={14} className="text-[#93C5FD] flex-shrink-0" />
                   </h3>
-                  <p className="text-[10px] font-normal text-[#DBEAFE] truncate mt-0.5 leading-tight">
-                    Online • AI &amp; WhatsApp Lead Bot
+                  <p className="text-[10px] font-medium text-[#DCEAFF] truncate mt-1 leading-tight flex items-center gap-1.5">
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#86EFAC]" /> Online · AI &amp; WhatsApp lead support
                   </p>
                 </div>
               </div>
@@ -915,7 +915,7 @@ const CompanyChatbot = () => {
                   aria-label={voiceRepliesOn ? language.voiceToggleOff : language.voiceToggleOn}
                   aria-pressed={voiceRepliesOn}
                   title={voiceRepliesOn ? language.voiceToggleOff : language.voiceToggleOn}
-                  className={`flex h-7 w-7 items-center justify-center rounded-[8px] transition-colors cursor-pointer ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-[9px] transition-colors cursor-pointer ${
                     voiceRepliesOn ? "bg-white text-blue-700" : "bg-white/20 text-white hover:bg-white/35"
                   }`}
                 >
@@ -924,13 +924,13 @@ const CompanyChatbot = () => {
                 <button
                   onClick={handleResetChat}
                   title="Reset Conversation"
-                  className="w-7 h-7 rounded-[8px] bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-[9px] bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <RefreshCw size={13} className="text-white" />
                 </button>
                 <button
                   onClick={() => setOpen(false)}
-                  className="w-7 h-7 rounded-[8px] bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-[9px] bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
                   aria-label="Close Assistant"
                 >
                   <X size={15} className="text-white" />
@@ -939,7 +939,7 @@ const CompanyChatbot = () => {
             </header>
 
             {/* STEP PROGRESS BAR */}
-            <div className="w-full bg-[#E2E8F0] h-1.5 flex-shrink-0">
+            <div className="w-full bg-[#E7EEF8] h-1 flex-shrink-0">
               <div
                 className="bg-[#0A4FE0] h-full transition-all duration-300"
                 style={{ width: `${Math.min(100, (step / 5) * 100)}%` }}
@@ -947,7 +947,7 @@ const CompanyChatbot = () => {
             </div>
 
             {/* MESSAGES SCROLL CONTAINER */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#F8FAFC]">
+            <div className="h-[min(360px,42vh)] min-h-[230px] overflow-y-auto p-4 space-y-3.5 bg-[#F7F9FC]">
               {messages.map((msg) => (
                 <div key={msg.id} className="space-y-2">
                   <div
@@ -967,7 +967,7 @@ const CompanyChatbot = () => {
                           ? "bg-[#0A4FE0] text-white font-medium rounded-tr-none shadow-sm"
                           : msg.isSuccess
                           ? "bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] rounded-tl-none font-medium shadow-xs"
-                          : "bg-white text-[#1E293B] border border-[#E2E8F0] rounded-tl-none font-medium shadow-xs"
+                          : "bg-white text-[#334155] border border-[#E2E8F0] rounded-tl-none font-normal shadow-[0_3px_12px_rgba(15,23,42,0.035)]"
                       }`}
                     >
                       <div className="whitespace-pre-line">
@@ -1072,8 +1072,8 @@ const CompanyChatbot = () => {
             </div>
 
             {/* QUICK STARTER CHIPS */}
-            <div className="px-3 py-2 bg-white border-t border-[#F1F5F9] flex gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0">
-              {quickStarters.map((starter, idx) => {
+            <div className="grid grid-cols-2 gap-1.5 px-3 py-2.5 bg-white border-t border-[#EAF0F7] flex-shrink-0">
+              {quickStarters.slice(0, 4).map((starter, idx) => {
                 const SIcon = starter.icon;
                 return (
                   <button
@@ -1084,18 +1084,18 @@ const CompanyChatbot = () => {
                         || starter.query;
                       handleSend(localizedKeyword);
                     }}
-                    className="flex-shrink-0 px-3 py-1.5 rounded-[10px] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#E2E8F0] hover:border-[#BFDBFE] text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-2"
+                    className="min-w-0 px-2.5 py-2 rounded-[10px] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0A4FE0] border border-[#E2E8F0] hover:border-[#BFDBFE] text-[10px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 text-left"
                   >
                     <span className="w-4 h-4 rounded-full bg-[#0A4FE0] text-white flex items-center justify-center flex-shrink-0">
                       <SIcon size={10} className="text-white" />
                     </span>
-                    <span>{language.quick[idx] || starter.label}</span>
+                    <span className="truncate">{language.quick[idx] || starter.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="border-t border-[#F1F5F9] bg-white px-3.5 py-2 text-[10px] text-slate-500 leading-snug">
+            <div className="border-t border-[#EAF0F7] bg-white px-3.5 py-2.5 text-[10px] text-slate-500 leading-snug">
               {voiceError ? (
                 <p role="alert" className="font-semibold text-rose-600">{voiceError}</p>
               ) : (
@@ -1157,16 +1157,18 @@ const CompanyChatbot = () => {
       {/* FLOATING CHAT LAUNCHER BUTTON */}
       <button
         onClick={() => setOpen((prev) => !prev)}
-        className="btn-sharp flex items-center gap-2.5 bg-[#0A4FE0] hover:bg-[#0639A8] text-white px-3.5 py-3 sm:px-4 sm:py-3 rounded-[12px] shadow-[0_12px_30px_rgba(10,79,224,0.4)] border border-white/30 cursor-pointer"
+        className={`btn-sharp flex items-center justify-center gap-2.5 bg-[#0A4FE0] hover:bg-[#0639A8] text-white shadow-[0_12px_30px_rgba(10,79,224,0.3)] border border-white/30 cursor-pointer transition-all ${open ? "h-11 w-11 rounded-full p-0" : "px-3.5 py-3 sm:px-4 sm:py-3 rounded-[12px]"}`}
         aria-label="Open WebFlair AI Assistant"
       >
-        <div className="relative flex items-center justify-center">
-          <AIRobotAvatar className="w-7 h-7" />
-          <Sparkles size={12} className="absolute -top-1.5 -right-1.5 text-amber-300 fill-amber-300 animate-pulse" />
-        </div>
-        <span className="text-xs sm:text-sm font-semibold tracking-tight text-white hidden sm:inline">
-          {open ? "Close Assistant" : "Ask WebFlair AI"}
-        </span>
+        {open ? <X size={19} aria-hidden="true" /> : (
+          <>
+            <div className="relative flex items-center justify-center">
+              <AIRobotAvatar className="w-7 h-7" />
+              <Sparkles size={12} className="absolute -top-1.5 -right-1.5 text-amber-300 fill-amber-300 animate-pulse" />
+            </div>
+            <span className="text-xs sm:text-sm font-semibold tracking-tight text-white hidden sm:inline">Ask WebFlair AI</span>
+          </>
+        )}
       </button>
     </div>
   );
