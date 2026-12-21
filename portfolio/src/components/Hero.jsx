@@ -264,7 +264,7 @@ const OlaibooksHeroSlideshow = () => {
 
   return (
     <div
-      className="relative w-full max-w-[600px] rounded-[1.5rem] sm:rounded-[2rem] bg-[#F8FAFC] p-3 sm:p-5 shadow-[0_28px_70px_-20px_rgba(2,12,40,0.48)] border border-white/70"
+      className="olaibooks-hero-slideshow relative w-full max-w-[600px] rounded-[1.5rem] sm:rounded-[2rem] bg-[#F8FAFC] p-3 sm:p-5 shadow-[0_28px_70px_-20px_rgba(2,12,40,0.48)] border border-white/70"
       role="region"
       aria-roledescription="carousel"
       aria-label="Olaibooks product preview"
@@ -287,7 +287,7 @@ const OlaibooksHeroSlideshow = () => {
         <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0A4FE0] sm:text-[10px]">Live preview</span>
       </div>
 
-      <div className="relative min-h-[310px] overflow-hidden rounded-[1.15rem] bg-[#0B1F4D] p-4 sm:min-h-[370px] sm:p-6">
+      <div className="olaibooks-hero-panel relative min-h-[310px] overflow-hidden rounded-[1.15rem] bg-[#0B1F4D] p-4 sm:min-h-[370px] sm:p-6">
         <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[#1D6BFF]/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-[#22D3EE]/15 blur-3xl" />
 
@@ -491,7 +491,7 @@ const LegacyHero = () => {
         <div className="hero-main-grid grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-12 items-center">
           
           {/* ============ LEFT: HEADLINE + SERVICES + CTAS ============ */}
-          <div className="hero-landing-copy flex flex-col text-left">
+          <div className="olaibooks-hero-copy hero-landing-copy flex flex-col text-left">
             {/* Service Pills */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -558,7 +558,7 @@ const LegacyHero = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.4 }}
-              className="hero-landing-actions grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:items-center sm:gap-3.5 w-full sm:w-auto"
+              className="olaibooks-hero-actions hero-landing-actions grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:items-center sm:gap-3.5 w-full sm:w-auto"
             >
               <a
                 href={OLAIBOOKS_URL}
@@ -580,7 +580,7 @@ const LegacyHero = () => {
 
           {/* ============ RIGHT: OLAIBOOKS PRODUCT SLIDESHOW ============ */}
           <motion.div
-            className="hero-dashboard-visual relative w-full min-h-[380px] sm:min-h-[470px] lg:min-h-[540px] flex items-center justify-center my-4 lg:my-0 select-none"
+            className="olaibooks-hero-stage hero-dashboard-visual relative w-full min-h-[380px] sm:min-h-[470px] lg:min-h-[540px] flex items-center justify-center my-4 lg:my-0 select-none"
             style={{ y: dashboardY }}
             initial={{ opacity: 0, scale: 0.94, rotate: -2 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
@@ -598,7 +598,7 @@ const LegacyHero = () => {
           transition={{ duration: 0.5, delay: 0.5 }}
           className="mt-8 sm:mt-14 lg:mt-16 w-full bg-white text-[#0F172A] rounded-2xl sm:rounded-[2.2rem] overflow-hidden shadow-[0_20px_40px_-10px_rgba(0,0,0,0.25)] border border-[#E2E8F0]"
         >
-          <div className="grid grid-cols-4 divide-x divide-dashed divide-[#CBD5E1] w-full">
+          <div className="hero-product-stats grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-dashed divide-[#CBD5E1] w-full">
             {heroProductStats.map((s) => {
               const Icon = s.icon;
               return (
@@ -607,10 +607,10 @@ const LegacyHero = () => {
                   className="p-2.5 xs:p-3.5 sm:p-6 lg:p-8 flex flex-col justify-center gap-1 min-w-0 text-left"
                 >
                   <Icon className="text-[#0A4FE0] flex-shrink-0" size={14} />
-                  <p className="text-xs xs:text-sm sm:text-2xl lg:text-3xl font-medium text-[#0A4FE0] leading-none mt-0.5 truncate font-mono tabular-nums">
+                  <p className="text-xs xs:text-sm sm:text-2xl lg:text-3xl font-medium text-[#0A4FE0] leading-none mt-0.5 break-words font-mono tabular-nums">
                     {s.value}
                   </p>
-                  <p className="text-[9px] xs:text-[10px] sm:text-xs font-medium text-[#64748B] leading-tight truncate sm:whitespace-normal">
+                  <p className="text-[9px] xs:text-[10px] sm:text-xs font-medium text-[#64748B] leading-tight whitespace-normal">
                     {s.label}
                   </p>
                 </div>

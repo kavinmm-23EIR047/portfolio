@@ -367,6 +367,20 @@ a[class*="bg-"]:active,
   }
   .hero-dashboard-visual > div:first-child { width: 94%; }
   .hero-automation-sticker { display: none; }
+
+  /* Olaibooks product slide: keep the dashboard card inside the viewport and make the value strip readable. */
+  .olaibooks-hero-copy { align-items: stretch; text-align: center; }
+  .olaibooks-hero-copy .hero-service-pills { width: 100%; }
+  .olaibooks-hero-copy .hero-landing-title-accent { width: auto; white-space: normal; }
+  .olaibooks-hero-copy .hero-landing-description { margin-inline: auto; max-width: 32rem; }
+  .olaibooks-hero-actions { width: 100%; }
+  .olaibooks-hero-actions a { min-width: 0; white-space: normal; line-height: 1.2; }
+  .olaibooks-hero-stage { height: auto; min-height: 0; margin-top: 1.25rem; }
+  .olaibooks-hero-stage > .olaibooks-hero-slideshow { width: 100%; max-width: none; padding: .7rem; border-radius: 1.25rem; }
+  .olaibooks-hero-panel { min-height: 0; padding: 1rem; border-radius: 1rem; }
+  .olaibooks-hero-panel h3 { font-size: clamp(1.45rem, 7vw, 1.9rem); }
+  .olaibooks-hero-panel p { font-size: .72rem; }
+  .hero-product-stats > div { min-height: 6.25rem; padding: .85rem .75rem; }
 }
 
 /* Portfolio journal */
