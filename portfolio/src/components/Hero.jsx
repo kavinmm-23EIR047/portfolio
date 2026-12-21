@@ -442,7 +442,8 @@ const LegacyAgencySlide = () => (
 );
 
 const LegacyHero = () => {
-  const [activeHeroSlide, setActiveHeroSlide] = useState(1);
+  // Lead with the broader AI/software hero, then introduce Olaibooks shortly after load.
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -455,7 +456,7 @@ const LegacyHero = () => {
     if (heroPaused) return undefined;
     const timer = window.setInterval(() => {
       setActiveHeroSlide((current) => (current + 1) % 2);
-    }, 8500);
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [heroPaused]);
 
@@ -637,7 +638,7 @@ const LegacyHero = () => {
               {item.label}
             </button>
           ))}
-          <span className="text-[10px] font-medium text-white/55">Auto-switches every 8.5s</span>
+          <span className="text-[10px] font-medium text-white/55">Starts with AI, then Olaibooks</span>
         </div>
       </div>
     </section>

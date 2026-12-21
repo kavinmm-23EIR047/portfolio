@@ -218,7 +218,7 @@ const OlaibooksShowcase = ({ headingAs = "h2", compact = false }) => {
           </div>
 
           {/* RIGHT: Interactive Olaibooks Live POS Simulation */}
-          <div className="lg:col-span-7 bg-[#F8FAFC] rounded-2xl p-4 sm:p-6 border border-[#E2E8F0] shadow-inner select-none">
+          <div className="lg:col-span-7 min-w-0 bg-[#F8FAFC] rounded-2xl p-4 sm:p-6 border border-[#E2E8F0] shadow-inner select-none">
             {/* POS Header */}
             <div className="mb-4">
               <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#0A4FE0]">
@@ -274,8 +274,8 @@ const OlaibooksShowcase = ({ headingAs = "h2", compact = false }) => {
               </div>
 
               {/* Category + Product Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                <div className="sm:col-span-4 flex sm:flex-col gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start min-w-0">
+                <div className="sm:col-span-4 min-w-0 flex flex-wrap sm:flex-col gap-2">
                   {["All items", "General", "Beverages"].map((cat) => {
                     const activeCat = selectedCategory === cat;
                     return (
@@ -283,7 +283,7 @@ const OlaibooksShowcase = ({ headingAs = "h2", compact = false }) => {
                         key={cat}
                         type="button"
                         onClick={() => setSelectedCategory(cat)}
-                        className={`flex-1 sm:flex-none flex items-center gap-2 px-3 py-2 rounded-[10px] text-xs font-medium border transition-colors cursor-pointer ${
+                        className={`flex-none flex items-center gap-2 px-3 py-2 rounded-[10px] text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                           activeCat
                             ? "bg-[#EFF6FF] text-[#0A4FE0] border-[#93C5FD]"
                             : "bg-white text-[#475569] border-[#E2E8F0] hover:bg-[#F8FAFC]"
@@ -296,7 +296,7 @@ const OlaibooksShowcase = ({ headingAs = "h2", compact = false }) => {
                   })}
                 </div>
 
-                <div className="sm:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div className="sm:col-span-8 min-w-0 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {visibleItems.map((item) => (
                     <div
                       key={item.id}
