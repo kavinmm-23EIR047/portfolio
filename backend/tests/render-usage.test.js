@@ -10,13 +10,14 @@ const row = (id, workspaceId, hours, observedHours) => ({
   countedFrom: new Date(Date.UTC(2026, 11, 1)), countedUntil: new Date(Date.UTC(2026, 11, 1, observedHours)),
 });
 
-test('running time ignores sleeping periods and follows the real step', () => {
-  const values = [1, 1, 0, 1].map((value, index) => ({ timestamp: at(index * 5), value }));
-  assert.equal(runningSeconds([{ values }], 3600), 900);
-  const coarse = [1, 1].map((value, index) => ({ timestamp: at(index * 60), value }));
-  assert.equal(runningSeconds([{ values: coarse }], 7200), 7200);
-  assert.equal(runningSeconds([{ values }], 600), 600);
-  assert.equal(runningSeconds([], 600), 0);
+test('running time ignores sleep, deploy overlap and readings outside the window', () => {
+  const series = (...minutes) => ({ values: minutes.map((minute) => ({ timestamp: at(minute), value: 5e7 })) });
+  const seconds = (list, from, to) => runningSeconds(list, Date.parse(at(from)), Date.parse(at(to)));
+  assert.equal(seconds([series(0, 5, 10, 40, 45)], 0, 60), 1500);
+  assert.equal(seconds([series(0, 5, 10), series(10, 15)], 0, 20), 1200);
+  assert.equal(seconds([series(0, 5, 10)], 5, 10), 300);
+  assert.equal(seconds([series(0, 60)], 0, 120), 7200);
+  assert.equal(seconds([], 0, 60), 0);
 });
 
 test('the limit is shared by all services of a workspace', () => {

@@ -5,7 +5,7 @@ import { reportState } from './clientServicesMonitor.js';
 const API = 'https://api.render.com/v1';
 const HOUR_MS = 60 * 60 * 1000;
 const RETENTION_MS = 7 * 24 * HOUR_MS; // how long Render keeps metrics on the free plan
-const RESOLUTION_SECONDS = 300;
+const STEP_MS = 5 * 60 * 1000;
 export const FREE_HOURS = 750; // per workspace and month: https://render.com/docs/free
 
 let lastRun = 0;
@@ -27,34 +27,32 @@ async function renderGet(path, key) {
   return response.json();
 }
 
-/** Adds up running time from an instance-count series. */
-export function runningSeconds(series, windowSeconds) {
-  const counts = new Map();
-  for (const { values } of series || []) {
-    for (const { timestamp, value } of values || []) {
-      const time = Date.parse(timestamp);
-      counts.set(time, (counts.get(time) || 0) + value);
-    }
-  }
-  const times = [...counts.keys()].sort((a, b) => a - b);
+/**
+ * Running time between two moments, from a memory series. A server has a memory reading only
+ * while it runs. (Render's instance-count metric is empty for free services.)
+ */
+export function runningSeconds(series, from, to) {
+  // A set, because two instances overlap for a moment during a deploy.
+  const seen = new Set((series || []).flatMap(({ values }) => (values || []).map(({ timestamp }) => Date.parse(timestamp))));
+  const times = [...seen].filter((time) => time >= from && time < to).sort((a, b) => a - b);
   // Render may answer with a coarser step than requested, so measure it.
-  let step = RESOLUTION_SECONDS;
-  if (times.length > 1) step = Math.min(...times.slice(1).map((time, index) => time - times[index])) / 1000;
-  const total = times.reduce((sum, time) => sum + counts.get(time) * step, 0);
-  return Math.min(total, windowSeconds);
+  let step = STEP_MS;
+  if (times.length > 1) step = times.slice(1).reduce((least, time, index) => Math.min(least, time - times[index]), Infinity);
+  return Math.min(times.length * step, to - from) / 1000;
 }
 
-async function countService(service, workspaceName, key, now) {
+async function countService(service, workspaceName, key, current) {
+  // Whole steps only, and one step late, so no reading is missed or counted twice.
+  const now = new Date(Math.floor(current / STEP_MS) * STEP_MS - STEP_MS);
   const month = monthOf(now);
   const row = await RenderUsage.findOne({ serviceId: service.id, month });
   const from = Math.max(row ? row.countedUntil.getTime() : monthStart(now), Date.parse(service.createdAt) || 0, now - RETENTION_MS);
-  const windowSeconds = (now - from) / 1000;
   let seconds = 0;
-  if (windowSeconds > 0) {
+  if (now > from) {
     const params = new URLSearchParams({
-      resource: service.id, startTime: new Date(from).toISOString(), endTime: now.toISOString(), resolutionSeconds: RESOLUTION_SECONDS,
+      resource: service.id, startTime: new Date(from).toISOString(), endTime: now.toISOString(), resolutionSeconds: STEP_MS / 1000,
     });
-    seconds = runningSeconds(await renderGet(`/metrics/instance-count?${params}`, key), windowSeconds);
+    seconds = runningSeconds(await renderGet(`/metrics/memory?${params}`, key), from, now.getTime());
   }
   await RenderUsage.updateOne({ serviceId: service.id, month }, {
     $set: {
