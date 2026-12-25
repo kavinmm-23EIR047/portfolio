@@ -40,6 +40,8 @@ import {
   ArrowUpRight,
   Check,
 } from "lucide-react";
+import StatusTab from "../components/admin/StatusTab";
+import LogsTab from "../components/admin/LogsTab";
 import { FaWhatsapp as FaWhatsappIcon, FaTelegramPlane } from "react-icons/fa";
 
 const VOICE_LANGUAGES = {
@@ -614,12 +616,7 @@ const AdminDashboard = () => {
   const [billdeskOverview, setBilldeskOverview] = useState(null);
   const [billdeskLoading, setBilldeskLoading] = useState(false);
   const [billdeskError, setBilldeskError] = useState("");
-  const [logs, setLogs] = useState([]);
   const [logProjectFilter, setLogProjectFilter] = useState("ALL");
-  const [logLevelFilter, setLogLevelFilter] = useState("ALL");
-  const [logStatusFilter, setLogStatusFilter] = useState("ALL");
-  const [logSearchQuery, setLogSearchQuery] = useState("");
-  const [isLiveLogStreaming, setIsLiveLogStreaming] = useState(true);
   const [simulatingStatus, setSimulatingStatus] = useState(null);
   const [showCatalogModal, setShowCatalogModal] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
@@ -628,6 +625,7 @@ const AdminDashboard = () => {
   const [isTestingTelegram, setIsTestingTelegram] = useState(false);
   const [telegramStatusMsg, setTelegramStatusMsg] = useState(null);
   const [clientServices, setClientServices] = useState([]);
+  const [tenantStatus, setTenantStatus] = useState(null);
   const [isCheckingClientServices, setIsCheckingClientServices] = useState(false);
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [serviceForm, setServiceForm] = useState({
@@ -955,21 +953,18 @@ const AdminDashboard = () => {
     } catch (err) {}
 
     try {
-      // Fetch System Logs
-      const resLogs = await fetch(`${backendUrl}/api/logs`);
-      if (resLogs.ok) {
-        const dataLogs = await resLogs.json();
-        setLogs(Array.isArray(dataLogs.logs) ? dataLogs.logs : []);
-      }
-    } catch (err) {}
-
-    try {
       // Fetch Client Project Services (Sakthi Email & Telegram, Chocolate Mine Brevo & Telegram)
       const resClient = await fetch(`${backendUrl}/api/monitor/client-services`);
       if (resClient.ok) {
         const dataClient = await resClient.json();
         setClientServices(Array.isArray(dataClient.services) ? dataClient.services : []);
       }
+    } catch (err) {}
+
+    try {
+      // Fetch the state of every Ollaibooks tenant
+      const resTenants = await fetch(`${backendUrl}/api/monitor/tenants`, { headers: { Authorization: `Bearer ${adminToken}` } });
+      if (resTenants.ok) setTenantStatus(await resTenants.json());
     } catch (err) {}
   };
 
@@ -1095,54 +1090,12 @@ const AdminDashboard = () => {
     }
   };
 
-  // Clear Logs
-  const handleClearLogs = async () => {
-    if (!window.confirm("Are you sure you want to clear all system logs?")) return;
-    try {
-      await fetch(`${backendUrl}/api/logs/clear`, { method: "DELETE" });
-      setLogs([]);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // Refresh logs on demand
-  const handleRefreshLogs = async () => {
-    try {
-      const resLogs = await fetch(`${backendUrl}/api/logs`);
-      if (resLogs.ok) {
-        const dataLogs = await resLogs.json();
-        setLogs(Array.isArray(dataLogs.logs) ? dataLogs.logs : []);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // Live Streaming Logs Polling (every 5s when active or tab is logs)
-  useEffect(() => {
-    let interval = null;
-    if (isAuthenticated && (isLiveLogStreaming || activeTab === "logs")) {
-      interval = setInterval(async () => {
-        try {
-          const resLogs = await fetch(`${backendUrl}/api/logs`);
-          if (resLogs.ok) {
-            const dataLogs = await resLogs.json();
-            setLogs(Array.isArray(dataLogs.logs) ? dataLogs.logs : []);
-          }
-        } catch (err) {}
-      }, 5000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isAuthenticated, isLiveLogStreaming, activeTab, backendUrl]);
-
   // Simulate Error to test Telegram alerts & live logging
   const handleSimulateLog = async (statusCode) => {
     setSimulatingStatus(statusCode);
     try {
-      const activeProj = logProjectFilter !== 'ALL' ? logProjectFilter : 'Chocolate Mine Client Project';
+      // Kept apart from real projects, so a test never looks like a client's error.
+      const activeProj = 'Monitoring Test';
       const sampleMessages = {
         400: "Missing required shipping address in checkout request payload",
         401: "User attempted to access protected orders endpoint without valid token (401 Unauthorized)",
@@ -1161,7 +1114,7 @@ const AdminDashboard = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectName: activeProj,
-          environment: "production",
+          environment: "test",
           statusCode: Number(statusCode),
           message: sampleMessages[statusCode] || `Simulated HTTP ${statusCode} event for ${activeProj}`,
           type: "STATUS_ERROR",
@@ -1172,9 +1125,7 @@ const AdminDashboard = () => {
         }),
       });
 
-      if (res.ok) {
-        await handleRefreshLogs();
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch (err) {
       console.error("Simulation error:", err);
     } finally {
@@ -1420,8 +1371,9 @@ const AdminDashboard = () => {
             { id: "lead-discovery", label: "Business Finder", icon: Search },
             { id: "projects", label: `Projects (${projects.length})`, icon: Layers },
             { id: "partners", label: `Partners (${partners.length})`, icon: Building2 },
+            { id: "status", label: "Status & Errors", icon: ShieldCheck },
+            { id: "logs", label: "Logs", icon: Terminal },
             { id: "health", label: `Server Health & Telegram (${services.length})`, icon: Activity },
-            { id: "logs", label: `Real-time Logs (${logs.length})`, icon: Terminal },
             { id: "billdesk", label: "Billdesk SaaS", icon: Building2 },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -2196,6 +2148,64 @@ const AdminDashboard = () => {
               </div>
             </div>
 
+            {/* OLLAIBOOKS TENANTS */}
+            {tenantStatus && (
+              <div className="bg-white rounded-3xl p-6 border border-[#CBD5E1] shadow-xs space-y-4">
+                <div>
+                  <h4 className="text-base font-extrabold text-[#0F172A]">Ollaibooks Tenants ({tenantStatus.tenants.length})</h4>
+                  <p className="text-xs text-[#64748B]">Access and subscription of every workspace, checked every 15 minutes</p>
+                </div>
+                {tenantStatus.error && (
+                  <p className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                    Tenants are not being checked: {tenantStatus.error}
+                  </p>
+                )}
+                {tenantStatus.truncated && (
+                  <p className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium">
+                    Only the newest 100 of {tenantStatus.total} tenants are checked.
+                  </p>
+                )}
+                {tenantStatus.tenants.length > 0 && (
+                  <div className="overflow-x-auto max-h-96">
+                    <table className="w-full text-xs text-left">
+                      <thead className="text-[#64748B]">
+                        <tr>
+                          <th className="py-2 pr-4">Tenant</th>
+                          <th className="py-2 pr-4">Status</th>
+                          <th className="py-2 pr-4">Plan</th>
+                          <th className="py-2 pr-4">Valid until</th>
+                          <th className="py-2">Websites</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tenantStatus.tenants.map((tenant) => (
+                          <tr key={tenant.tenantId} className="border-t border-[#F1F5F9] text-[#0F172A]">
+                            <td className="py-2 pr-4 font-bold">{tenant.name}</td>
+                            <td
+                              className={`py-2 pr-4 font-bold ${
+                                tenant.state === "healthy"
+                                  ? "text-emerald-700"
+                                  : tenant.state === "expiring"
+                                  ? "text-amber-700"
+                                  : "text-rose-700"
+                              }`}
+                            >
+                              {tenant.state === "healthy" ? "Working" : tenant.issue}
+                            </td>
+                            <td className="py-2 pr-4">{tenant.plan || "--"}</td>
+                            <td className="py-2 pr-4">
+                              {tenant.periodEnd ? new Date(tenant.periodEnd).toLocaleDateString("en-IN") : "--"}
+                            </td>
+                            <td className="py-2">{tenant.websites}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* CLIENT PROJECT SERVICES (EMAIL & TELEGRAM MONITORS) */}
             <div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -2587,365 +2597,33 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* LIVE SYSTEM LOGS & CRITICAL ALERTS */}
-            <div className="bg-white rounded-3xl p-6 border border-[#CBD5E1] shadow-xs space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <h4 className="text-base font-extrabold text-[#0F172A] flex items-center gap-2">
-                    <Terminal size={18} className="text-[#0A4FE0]" />
-                    Central System Logs & Telegram Event Stream ({logs.length})
-                  </h4>
-                  <p className="text-xs text-[#64748B]">
-                    Aggregated runtime logs, Render cold boots, and email service statuses
-                  </p>
-                </div>
-
-                <button
-                  onClick={handleClearLogs}
-                  className="flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold px-3.5 py-2 rounded-xl text-xs transition-colors border border-rose-200 cursor-pointer self-start md:self-auto"
-                >
-                  <Trash2 size={13} />
-                  <span>Clear Logs</span>
-                </button>
-              </div>
-
-              {/* Filters */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" size={14} />
-                  <input
-                    type="text"
-                    placeholder="Search logs message or type..."
-                    value={logSearchQuery}
-                    onChange={(e) => setLogSearchQuery(e.target.value)}
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-2 text-xs font-medium text-[#0F172A] outline-none"
-                  />
-                </div>
-
-                <select
-                  value={logProjectFilter}
-                  onChange={(e) => setLogProjectFilter(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-bold text-[#0F172A] px-3 py-2 rounded-xl outline-none"
-                >
-                  <option value="ALL">All Projects</option>
-                  {services.map((s) => (
-                    <option key={s.name} value={s.name}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={logLevelFilter}
-                  onChange={(e) => setLogLevelFilter(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-bold text-[#0F172A] px-3 py-2 rounded-xl outline-none"
-                >
-                  <option value="ALL">All Severities</option>
-                  <option value="critical">🚨 Critical Only</option>
-                  <option value="warn">⚠️ Warnings Only</option>
-                  <option value="error">🔴 Errors Only</option>
-                  <option value="info">ℹ️ Info Only</option>
-                </select>
-              </div>
-
-              {/* Logs Stream Table */}
-              <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                {logs
-                  .filter((l) => {
-                    const matchesProj = logProjectFilter === "ALL" || l.projectName === logProjectFilter;
-                    const matchesLvl = logLevelFilter === "ALL" || l.level === logLevelFilter;
-                    const matchesQ =
-                      !logSearchQuery ||
-                      l.message?.toLowerCase().includes(logSearchQuery.toLowerCase()) ||
-                      l.type?.toLowerCase().includes(logSearchQuery.toLowerCase());
-                    return matchesProj && matchesLvl && matchesQ;
-                  })
-                  .map((logItem, idx) => {
-                    const isCritical = logItem.level === "critical";
-                    const isWarn = logItem.level === "warn";
-                    const isError = logItem.level === "error";
-
-                    return (
-                      <div
-                        key={logItem._id || idx}
-                        className={`p-3.5 rounded-2xl border text-xs flex flex-col md:flex-row md:items-center justify-between gap-3 ${
-                          isCritical
-                            ? "bg-rose-50/60 border-rose-200 text-rose-950"
-                            : isWarn
-                            ? "bg-amber-50/60 border-amber-200 text-amber-950"
-                            : isError
-                            ? "bg-red-50/60 border-red-200 text-red-950"
-                            : "bg-[#F8FAFC] border-[#E2E8F0] text-[#1E293B]"
-                        }`}
-                      >
-                        <div className="flex items-start gap-3">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 mt-0.5 ${
-                              isCritical
-                                ? "bg-rose-600 text-white"
-                                : isWarn
-                                ? "bg-amber-500 text-white"
-                                : isError
-                                ? "bg-red-600 text-white"
-                                : "bg-blue-600 text-white"
-                            }`}
-                          >
-                            {logItem.level}
-                          </span>
-
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-[#0F172A]">{logItem.projectName}</span>
-                              <span className="text-[10px] font-mono text-[#64748B] bg-white px-2 py-0.5 rounded border border-[#CBD5E1]">
-                                {logItem.type}
-                              </span>
-                              {logItem.telegramSent && (
-                                <span className="flex items-center gap-1 text-[10px] font-bold text-[#0A4FE0] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                                  <FaTelegramPlane size={10} /> Telegram Alert Dispatched
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 font-medium leading-relaxed">{logItem.message}</p>
-                          </div>
-                        </div>
-
-                        <div className="text-[11px] font-mono text-[#64748B] shrink-0 text-right">
-                          {new Date(logItem.createdAt).toLocaleString("en-IN", {
-                            dateStyle: "short",
-                            timeStyle: "medium",
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                {logs.length === 0 && (
-                  <div className="p-8 text-center text-slate-400 font-bold bg-[#F8FAFC] rounded-2xl border border-dashed border-[#CBD5E1]">
-                    No system logs recorded yet. Everything is functioning normally!
-                  </div>
-                )}
-              </div>
-            </div>
           </div>
         )}
 
-        {/* REAL-TIME LOGS & RENDER DIAGNOSTICS TAB */}
+        {/* STATUS & ERRORS TAB */}
+        {activeTab === "status" && (
+          <StatusTab
+            backendUrl={backendUrl}
+            adminToken={adminToken}
+            onOpenLogs={(project) => {
+              setLogProjectFilter(project);
+              setActiveTab("logs");
+            }}
+          />
+        )}
+
+        {/* LOGS TAB */}
         {activeTab === "logs" && (
-          <div className="space-y-6">
-            {/* REAL-TIME LOGS & RENDER DIAGNOSTICS BANNER */}
-            <div className="bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0A4FE0] text-white p-6 rounded-3xl shadow-lg border border-white/10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative overflow-hidden">
-              <div className="flex items-center gap-4 relative z-10">
-                <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
-                  <Terminal size={28} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black tracking-tight">Real-Time Project Logs & Render Diagnostic Stream</h3>
-                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                      {isLiveLogStreaming ? "LIVE AUTO-STREAM (5s)" : "STREAM PAUSED"}
-                    </span>
-                  </div>
-                  <p className="text-xs text-blue-100 mt-1 font-medium">
-                    Aggregated live telemetry from all client backends. Captures HTTP errors, 401s, 429s, 500 crashes, and triggers plain-English Telegram alerts.
-                  </p>
-                  <p className="text-[11px] font-mono text-blue-200/80 mt-1">
-                    Central Ingestion Endpoint: <code className="bg-black/30 px-2 py-0.5 rounded text-emerald-300">/api/logs/ingest</code> • Active Logs Recorded: <span className="text-white font-bold">{logs.length}</span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 relative z-10">
-                <button
-                  onClick={() => setIsLiveLogStreaming(!isLiveLogStreaming)}
-                  className={`flex items-center gap-1.5 font-extrabold px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer ${
-                    isLiveLogStreaming
-                      ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-500/20"
-                      : "bg-white/15 hover:bg-white/25 text-white border border-white/20"
-                  }`}
-                >
-                  <Radio size={13} className={isLiveLogStreaming ? "animate-pulse" : ""} />
-                  <span>{isLiveLogStreaming ? "Streaming Active" : "Resume Stream"}</span>
-                </button>
-
-                <button
-                  onClick={handleRefreshLogs}
-                  className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition-all border border-white/20 cursor-pointer"
-                >
-                  <RefreshCw size={13} />
-                  <span>Refresh Now</span>
-                </button>
-
-                <button
-                  onClick={() => setShowCatalogModal(true)}
-                  className="flex items-center gap-1.5 bg-white text-[#0A4FE0] hover:bg-blue-50 font-extrabold px-3.5 py-2 rounded-xl text-xs transition-all shadow-md cursor-pointer"
-                >
-                  <HelpCircle size={14} />
-                  <span>HTTP Error Guide (401, 500...)</span>
-                </button>
-
-                <button
-                  onClick={handleClearLogs}
-                  className="flex items-center gap-1.5 bg-rose-500/80 hover:bg-rose-600 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer border border-rose-400/30"
-                >
-                  <Trash2 size={13} />
-                  <span>Clear</span>
-                </button>
-              </div>
-            </div>
-
-            {/* PROJECT SELECTOR & DIRECT RENDER LOG ACCESS CARDS */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
-                    <Layers size={16} className="text-[#0A4FE0]" />
-                    Select Project to View Logs & Render Console
-                  </h4>
-                  <p className="text-xs text-[#64748B]">
-                    Click any project below to filter its logs or launch Render's live deployment console
-                  </p>
-                </div>
-                {logProjectFilter !== "ALL" && (
-                  <button
-                    onClick={() => setLogProjectFilter("ALL")}
-                    className="text-xs font-bold text-[#0A4FE0] hover:underline cursor-pointer"
-                  >
-                    ← Reset to All Projects ({logs.length})
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                {/* ALL PROJECTS CARD */}
-                <div
-                  onClick={() => setLogProjectFilter("ALL")}
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer ${
-                    logProjectFilter === "ALL"
-                      ? "bg-blue-50/70 border-[#0A4FE0] shadow-sm ring-2 ring-[#0A4FE0]/20"
-                      : "bg-white border-[#CBD5E1] hover:border-[#0A4FE0]/50"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[#0F172A]">All Projects</span>
-                    <span className="text-[10px] font-mono font-bold bg-[#F1F5F9] text-[#475569] px-2 py-0.5 rounded-full">
-                      {logs.length} logs
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#64748B] mt-1 font-medium">
-                    Aggregated stream across all client environments
-                  </p>
-                  <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#0A4FE0] font-bold">
-                    <span>{logProjectFilter === "ALL" ? "✓ Currently Selected" : "Click to View All"}</span>
-                  </div>
-                </div>
-
-                {/* INDIVIDUAL MONITORED PROJECTS */}
-                {services.map((srv) => {
-                  const isSelected = logProjectFilter === srv.name;
-                  const isOnline = srv.lastStatus === "online";
-                  const isColdBoot = srv.lastStatus === "cold_boot";
-                  const projectLogsCount = logs.filter((l) => l.projectName === srv.name).length;
-
-                  return (
-                    <div
-                      key={srv._id || srv.name}
-                      onClick={() => setLogProjectFilter(srv.name)}
-                      className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                        isSelected
-                          ? "bg-blue-50/70 border-[#0A4FE0] shadow-sm ring-2 ring-[#0A4FE0]/20"
-                          : "bg-white border-[#CBD5E1] hover:border-[#0A4FE0]/50"
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-extrabold text-[#0F172A] truncate" title={srv.name}>
-                            {srv.name}
-                          </span>
-                          <span
-                            className={`w-2 h-2 rounded-full shrink-0 ${
-                              isOnline
-                                ? "bg-emerald-500 animate-pulse"
-                                : isColdBoot
-                                ? "bg-amber-500"
-                                : "bg-rose-500"
-                            }`}
-                          />
-                        </div>
-
-                        <p className="text-[10px] font-mono text-[#64748B] truncate mt-1" title={srv.url}>
-                          {srv.url.replace("https://", "")}
-                        </p>
-
-                        <div className="flex items-center gap-2 mt-2">
-                          <span
-                            className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${
-                              isOnline
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : isColdBoot
-                                ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                : "bg-rose-50 text-rose-700 border border-rose-200"
-                            }`}
-                          >
-                            {srv.lastStatus || "unknown"} {srv.lastStatusCode ? `(${srv.lastStatusCode})` : ""}
-                          </span>
-                          <span className="text-[10px] font-mono text-[#64748B]">
-                            {srv.lastLatencyMs ? `${srv.lastLatencyMs}ms` : ""}
-                          </span>
-                          <span className="text-[10px] font-mono text-[#0A4FE0] font-bold ml-auto">
-                            {projectLogsCount} logs
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between gap-1">
-                        <a
-                          href="https://dashboard.render.com"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="flex items-center gap-1 text-[10px] font-black text-[#0A4FE0] hover:text-[#0639A8] bg-blue-50 px-2 py-1 rounded-md border border-blue-200"
-                          title="Open Render Live Logs in Dashboard"
-                        >
-                          <ExternalLink size={10} />
-                          <span>Render Logs</span>
-                        </a>
-
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePingService(srv._id);
-                          }}
-                          disabled={isPingingId === srv._id}
-                          className="flex items-center gap-1 text-[10px] font-bold text-[#475569] hover:text-[#0F172A] bg-[#F1F5F9] px-2 py-1 rounded-md cursor-pointer disabled:opacity-50"
-                        >
-                          <RefreshCw size={10} className={isPingingId === srv._id ? "animate-spin" : ""} />
-                          <span>Ping</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* INSTANT ERROR SIMULATOR FOR TESTING TELEGRAM BOT & LOG STREAM */}
-            <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-amber-900">
-                  <AlertTriangle size={16} className="text-amber-600 shrink-0" />
-                  <span className="text-xs font-black">
-                    Test Telegram Alert Bot & Status Error Formatter:
-                  </span>
-                  <span className="text-[11px] text-amber-800">
-                    Click any test below to verify that Telegram receives the short, simple explanation & resolution!
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded border border-amber-200">
-                  Target: {logProjectFilter === "ALL" ? "Chocolate Mine Client Project" : logProjectFilter}
-                </span>
-              </div>
-
+          <LogsTab
+            backendUrl={backendUrl}
+            adminToken={adminToken}
+            project={logProjectFilter}
+            onProjectChange={setLogProjectFilter}
+            onOpenGuide={() => setShowCatalogModal(true)}
+          >
+            <details className="border-t border-[#E2E8F0] pt-3">
+              <summary className="text-xs font-bold text-[#475569] cursor-pointer">Send a test error to Telegram</summary>
+              <p className="text-xs text-[#64748B] mt-2">Saved under &quot;Monitoring Test&quot;. A 5xx test alerts at once, a 4xx test only after 10 repeats.</p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {[
                   { code: 401, label: "Simulate 401 Unauthorized", desc: "Auth token missing/expired" },
@@ -2967,250 +2645,8 @@ const AdminDashboard = () => {
                   </button>
                 ))}
               </div>
-            </div>
-
-            {/* LOG STREAM CONTROLS & TABLE */}
-            <div className="bg-white rounded-3xl p-6 border border-[#CBD5E1] shadow-xs space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <h4 className="text-base font-extrabold text-[#0F172A] flex items-center gap-2">
-                    <Terminal size={18} className="text-[#0A4FE0]" />
-                    Central System Logs ({logs.length})
-                    {logProjectFilter !== "ALL" && (
-                      <span className="text-xs font-bold text-[#0A4FE0] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-                        {logProjectFilter}
-                      </span>
-                    )}
-                  </h4>
-                  <p className="text-xs text-[#64748B]">
-                    Showing real-time events with auto-diagnostic resolution badges
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#64748B]">
-                    Filtered:{" "}
-                    <span className="text-[#0F172A] font-extrabold">
-                      {
-                        logs.filter((l) => {
-                          const matchesProj = logProjectFilter === "ALL" || l.projectName === logProjectFilter;
-                          const matchesLvl = logLevelFilter === "ALL" || l.level === logLevelFilter;
-                          const matchesStatus =
-                            logStatusFilter === "ALL" ||
-                            (logStatusFilter === "4xx" && l.statusCode >= 400 && l.statusCode < 500) ||
-                            (logStatusFilter === "5xx" && l.statusCode >= 500 && l.statusCode < 600) ||
-                            String(l.statusCode) === logStatusFilter;
-                          const matchesQ =
-                            !logSearchQuery ||
-                            l.message?.toLowerCase().includes(logSearchQuery.toLowerCase()) ||
-                            l.type?.toLowerCase().includes(logSearchQuery.toLowerCase()) ||
-                            l.details?.issue?.toLowerCase().includes(logSearchQuery.toLowerCase()) ||
-                            l.details?.resolution?.toLowerCase().includes(logSearchQuery.toLowerCase());
-                          return matchesProj && matchesLvl && matchesStatus && matchesQ;
-                        }).length
-                      }
-                    </span>{" "}
-                    of {logs.length}
-                  </span>
-                </div>
-              </div>
-
-              {/* Filters */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div className="relative sm:col-span-2">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" size={14} />
-                  <input
-                    type="text"
-                    placeholder="Search logs message, issue, or resolution..."
-                    value={logSearchQuery}
-                    onChange={(e) => setLogSearchQuery(e.target.value)}
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl pl-9 pr-3 py-2 text-xs font-medium text-[#0F172A] outline-none"
-                  />
-                </div>
-
-                <select
-                  value={logStatusFilter}
-                  onChange={(e) => setLogStatusFilter(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-bold text-[#0F172A] px-3 py-2 rounded-xl outline-none"
-                >
-                  <option value="ALL">All HTTP Codes</option>
-                  <option value="4xx">⚠️ All 4xx Client Errors</option>
-                  <option value="5xx">🚨 All 5xx Server Errors</option>
-                  <option value="400">400 Bad Request</option>
-                  <option value="401">401 Unauthorized</option>
-                  <option value="403">403 Forbidden</option>
-                  <option value="404">404 Not Found</option>
-                  <option value="422">422 Unprocessable Entity</option>
-                  <option value="429">429 Too Many Requests</option>
-                  <option value="500">500 Internal Server Error</option>
-                  <option value="502">502 Bad Gateway</option>
-                  <option value="503">503 Service Unavailable</option>
-                  <option value="504">504 Gateway Timeout</option>
-                </select>
-
-                <select
-                  value={logLevelFilter}
-                  onChange={(e) => setLogLevelFilter(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-bold text-[#0F172A] px-3 py-2 rounded-xl outline-none"
-                >
-                  <option value="ALL">All Severities</option>
-                  <option value="critical">🚨 Critical (5xx)</option>
-                  <option value="warn">⚠️ Warnings (4xx)</option>
-                  <option value="error">🔴 Errors</option>
-                  <option value="info">ℹ️ Info Only</option>
-                </select>
-              </div>
-
-              {/* Logs Stream Cards */}
-              <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
-                {logs
-                  .filter((l) => {
-                    const matchesProj = logProjectFilter === "ALL" || l.projectName === logProjectFilter;
-                    const matchesLvl = logLevelFilter === "ALL" || l.level === logLevelFilter;
-                    const matchesStatus =
-                      logStatusFilter === "ALL" ||
-                      (logStatusFilter === "4xx" && l.statusCode >= 400 && l.statusCode < 500) ||
-                      (logStatusFilter === "5xx" && l.statusCode >= 500 && l.statusCode < 600) ||
-                      String(l.statusCode) === logStatusFilter;
-                    const matchesQ =
-                      !logSearchQuery ||
-                      l.message?.toLowerCase().includes(logSearchQuery.toLowerCase()) ||
-                      l.type?.toLowerCase().includes(logSearchQuery.toLowerCase()) ||
-                      l.details?.issue?.toLowerCase().includes(logSearchQuery.toLowerCase()) ||
-                      l.details?.resolution?.toLowerCase().includes(logSearchQuery.toLowerCase());
-                    return matchesProj && matchesLvl && matchesStatus && matchesQ;
-                  })
-                  .map((logItem, idx) => {
-                    const isCritical = logItem.level === "critical" || (logItem.statusCode >= 500);
-                    const isWarn = logItem.level === "warn" || (logItem.statusCode >= 400 && logItem.statusCode < 500);
-                    const isError = logItem.level === "error";
-
-                    const issue = logItem.details?.issue;
-                    const whatHappened = logItem.details?.whatHappened;
-                    const resolution = logItem.details?.resolution;
-                    const endpoint = logItem.details?.endpoint;
-                    const method = logItem.details?.method;
-
-                    return (
-                      <div
-                        key={logItem._id || idx}
-                        className={`p-4 rounded-2xl border text-xs transition-all flex flex-col gap-3 ${
-                          isCritical
-                            ? "bg-rose-50/50 border-rose-200"
-                            : isWarn
-                            ? "bg-amber-50/50 border-amber-200"
-                            : isError
-                            ? "bg-red-50/50 border-red-200"
-                            : "bg-[#F8FAFC] border-[#E2E8F0]"
-                        }`}
-                      >
-                        {/* Header Row */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {logItem.statusCode ? (
-                              <span
-                                className={`px-2.5 py-0.5 rounded-md text-[11px] font-black font-mono shrink-0 ${
-                                  logItem.statusCode >= 500
-                                    ? "bg-rose-600 text-white"
-                                    : logItem.statusCode >= 400
-                                    ? "bg-amber-600 text-white"
-                                    : "bg-emerald-600 text-white"
-                                }`}
-                              >
-                                HTTP {logItem.statusCode}
-                              </span>
-                            ) : (
-                              <span
-                                className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 ${
-                                  isCritical
-                                    ? "bg-rose-600 text-white"
-                                    : isWarn
-                                    ? "bg-amber-500 text-white"
-                                    : isError
-                                    ? "bg-red-600 text-white"
-                                    : "bg-blue-600 text-white"
-                                }`}
-                              >
-                                {logItem.level}
-                              </span>
-                            )}
-
-                            <span className="font-extrabold text-[#0F172A]">{logItem.projectName}</span>
-
-                            <span className="text-[10px] font-mono text-[#64748B] bg-white px-2 py-0.5 rounded border border-[#CBD5E1]">
-                              {logItem.type}
-                            </span>
-
-                            {endpoint && (
-                              <span className="text-[10px] font-mono text-[#475569] bg-white px-2 py-0.5 rounded border border-[#CBD5E1]">
-                                {method ? `${method} ` : ""}{endpoint}
-                              </span>
-                            )}
-
-                            {logItem.telegramSent && (
-                              <span className="flex items-center gap-1 text-[10px] font-bold text-[#0A4FE0] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                                <FaTelegramPlane size={10} /> Dispatched to Telegram
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="text-[11px] font-mono text-[#64748B] shrink-0">
-                            {new Date(logItem.createdAt).toLocaleString("en-IN", {
-                              dateStyle: "medium",
-                              timeStyle: "medium",
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Raw Message */}
-                        <div className="font-medium text-[#1E293B] leading-relaxed">
-                          {logItem.message}
-                        </div>
-
-                        {/* Smart Diagnostic & Actionable Resolution Section */}
-                        {(issue || whatHappened || resolution) && (
-                          <div className="bg-white/90 p-3 rounded-xl border border-[#CBD5E1] space-y-2">
-                            {issue && (
-                              <div className="flex items-start gap-1.5 text-[#0F172A]">
-                                <span className="font-extrabold shrink-0 text-indigo-700">🔍 Issue:</span>
-                                <span className="font-semibold">{issue}</span>
-                              </div>
-                            )}
-
-                            {whatHappened && (
-                              <div className="flex items-start gap-1.5 text-[#334155]">
-                                <span className="font-extrabold shrink-0 text-slate-700">📝 What Happened:</span>
-                                <span>{whatHappened}</span>
-                              </div>
-                            )}
-
-                            {resolution && (
-                              <div className="bg-blue-50/80 border border-blue-200 rounded-lg p-2.5 flex items-start gap-2">
-                                <span className="text-base shrink-0 leading-none">💡</span>
-                                <div>
-                                  <span className="font-black text-[#0A4FE0] block text-[11px] uppercase tracking-wide">
-                                    How to Resolve:
-                                  </span>
-                                  <span className="text-[#0F172A] font-bold leading-normal">
-                                    {resolution}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-
-                {logs.length === 0 && (
-                  <div className="p-8 text-center text-slate-400 font-bold bg-[#F8FAFC] rounded-2xl border border-dashed border-[#CBD5E1]">
-                    No system logs recorded yet. Everything is functioning normally!
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+            </details>
+          </LogsTab>
         )}
       </div>
 

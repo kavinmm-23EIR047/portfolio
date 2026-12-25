@@ -39,6 +39,13 @@ const systemLogSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  repeatCount: {
+    type: Number,
+    default: 0,
+  },
+  lastSeenAt: {
+    type: Date,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

@@ -61,7 +61,7 @@ async function getLgdStates() {
   return payload.data;
 }
 
-const requireAdmin = (req, res, next) => {
+export const requireAdmin = (req, res, next) => {
   const token = req.get('authorization')?.replace(/^Bearer\s+/i, '');
   const expiresAt = token ? adminSessions.get(token) : undefined;
 

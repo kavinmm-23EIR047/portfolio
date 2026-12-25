@@ -14,10 +14,17 @@ import dataRoutes from './routes/dataRoutes.js';
 import monitorRoutes from './routes/monitorRoutes.js';
 import logRoutes from './routes/logRoutes.js';
 import { startHealthMonitor } from './utils/healthMonitor.js';
-import { sendTelegramAlert } from './utils/telegramAlert.js';
-import SystemLog from './models/SystemLog.js';
+import { notify } from './utils/alertPipeline.js';
+import mongoose from 'mongoose';
+import akReporter from './client-reporter/akReporter.cjs';
 
 dotenv.config();
+
+const PROJECT_NAME = 'AK Webflair Central Backend';
+// Alert only from the deployed server, not while developing on a laptop.
+const reporter = process.env.RENDER || process.env.ENABLE_HEALTH_MONITOR === 'true'
+  ? akReporter.createReporter({ projectName: PROJECT_NAME, transport: notify })
+  : null;
 
 
 // Connect to MongoDB
@@ -31,6 +38,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1); // Render's proxy: needed for the real sender IP
+if (reporter) app.use(reporter.middleware);
 app.use(cors());
 app.use(bodyParser.json());
 
@@ -58,6 +67,18 @@ try {
 ================================ */
 app.get('/', (req, res) => {
   res.status(200).send('✅ Portfolio backend is running!');
+});
+
+app.get('/api/health', (req, res) => {
+  const databaseConnected = mongoose.connection.readyState === 1;
+  res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
+    status: databaseConnected ? 'ok' : 'unhealthy',
+    database: databaseConnected ? 'connected' : 'disconnected',
+    telegram: process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID ? 'configured' : 'not configured',
+    uptimeSeconds: Math.round(process.uptime()),
+    time: new Date().toISOString(),
+  });
 });
 
 /* ================================
@@ -107,42 +128,25 @@ async function sendMailWithRetry(transporter, mailOptions, retries = 2, delayMs 
 
       // Trigger Telegram Alert immediately on quota, auth, or last retry failure
       if (isQuota || isAuth || i === retries - 1) {
-        try {
-          await SystemLog.create({
-            projectName: 'AK Webflair Central Backend',
-            level: 'critical',
-            type: isQuota ? 'EMAIL_QUOTA_EXCEEDED' : 'EMAIL_FAILURE',
-            message: `Email sending failed for ${mailOptions.to}: ${err.message}`,
-            details: {
-              to: mailOptions.to,
-              subject: mailOptions.subject,
-              errorType: isQuota ? 'Quota / Credit Exhausted' : isAuth ? 'SMTP Auth Error' : 'Delivery Failure',
-              attempt: i + 1,
-            },
-            telegramSent: true,
-          });
-
-          await sendTelegramAlert({
-            title: isQuota ? 'EMAIL LIMIT / QUOTA EXCEEDED' : 'EMAIL DELIVERY FAILURE',
-            level: 'critical',
-            details: {
-              'Project': 'AK Webflair Portfolio / Contact Form',
-              'Recipient': mailOptions.to,
-              'Error Reason': err.message,
-              'Issue Type': isQuota ? 'Daily Gmail/SMTP Sending Limit Reached' : isAuth ? 'Invalid Email App Password' : 'SMTP Connection Error',
-            },
-            footer: 'Action Required: Check Gmail daily limit or renew email credentials.',
-          });
-        } catch (logErr) {
-          console.error('Failed to log email alert:', logErr.message);
-        }
+        await notify({
+          projectName: PROJECT_NAME,
+          level: 'critical',
+          type: isQuota ? 'EMAIL_QUOTA_EXCEEDED' : 'EMAIL_FAILURE',
+          message: err.message,
+          details: {
+            subject: mailOptions.subject,
+            issue: isQuota ? 'Gmail sending limit reached' : isAuth ? 'Gmail login was rejected' : 'Contact form email was not delivered',
+            whatHappened: 'A contact form email was not sent.',
+            resolution: isQuota ? 'Wait for the Gmail daily reset.' : isAuth ? 'Create a new Gmail app password and update EMAIL_PASS.' : 'Check the error text and the Gmail account.',
+          },
+        });
       }
 
       if (i < retries - 1) {
         console.log(`⏳ Retrying in ${delayMs / 1000}s...`);
         await sleep(delayMs);
       } else {
-        console.error(`❌ All email attempts failed for ${mailOptions.to}`);
+        console.warn(`❌ All email attempts failed for ${mailOptions.to}`);
       }
     }
   }
@@ -363,13 +367,13 @@ async function processContactInBackground({ name, email, phone, comment }) {
     if (adminResult.status === 'fulfilled' && adminResult.value) {
       console.log('✅ Admin email sent successfully');
     } else {
-      console.error('❌ Admin email failed');
+      console.warn('❌ Admin email failed');
     }
 
     if (autoReplyResult.status === 'fulfilled' && autoReplyResult.value) {
       console.log('✅ Auto-reply email sent successfully');
     } else {
-      console.error('❌ Auto-reply email failed');
+      console.warn('❌ Auto-reply email failed');
     }
 
     transporter.close();
@@ -409,38 +413,22 @@ app.use((req, res) => {
 });
 
 /* ================================
-   GLOBAL ERROR HANDLERS (TELEGRAM ALERT)
+   ERROR HANDLERS
+   The reporter turns console.error into a Telegram alert.
 ================================ */
-process.on('unhandledRejection', async (reason) => {
-  console.error('❌ Unhandled Rejection:', reason);
-  try {
-    await sendTelegramAlert({
-      title: 'UNHANDLED PROMISE REJECTION',
-      level: 'critical',
-      details: {
-        'Project': 'AK Webflair Central Backend',
-        'Error': reason?.message || String(reason),
-        'Stack': reason?.stack ? reason.stack.slice(0, 300) : 'N/A',
-      },
-      footer: 'Server stability may be impacted.',
-    });
-  } catch (e) {}
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  if (res.headersSent) return next(err);
+  res.status(status).json({ success: false, message: status >= 500 ? 'Internal server error' : err.message });
 });
 
-process.on('uncaughtException', async (err) => {
-  console.error('❌ Uncaught Exception:', err);
-  try {
-    await sendTelegramAlert({
-      title: 'UNCAUGHT EXCEPTION CRASH',
-      level: 'critical',
-      details: {
-        'Project': 'AK Webflair Central Backend',
-        'Error': err?.message || String(err),
-        'Stack': err?.stack ? err.stack.slice(0, 300) : 'N/A',
-      },
-      footer: 'Immediate investigation required.',
-    });
-  } catch (e) {}
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled rejection:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
 });
 
 console.log('EMAIL_USER exists:', !!process.env.EMAIL_USER);
@@ -455,8 +443,8 @@ const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {
   console.log(`✅ Server running at http://localhost:${PORT}`);
   
-  // Start automated uptime checking and Render Keep-Alive (every 10 minutes)
+  // Start automated uptime checking and Render Keep-Alive
   if (process.env.MONGODB_URI) {
-    startHealthMonitor(10);
+    startHealthMonitor(5);
   }
 });

@@ -7,7 +7,37 @@ const statusHistory = {
   sakthiTelegram: 'unknown',
   chocolateMineBrevo: 'unknown',
   chocolateMineTelegram: 'unknown',
+  ollaibooksTenants: 'unknown',
 };
+
+const failureCounts = {};
+
+/**
+ * Alerts once when a service changes state. The new state is remembered only after
+ * Telegram accepts the alert, so an undelivered alert is retried on the next check.
+ */
+export async function reportState(statusKey, state, { projectName, title, level, type, message, details, statusCode, latencyMs, transient = false }) {
+  const previous = statusHistory[statusKey];
+  failureCounts[statusKey] = state === 'error' ? (failureCounts[statusKey] || 0) + 1 : 0;
+  if (previous === state) return;
+  // A single timeout is common; wait for a second failure before alerting.
+  if (transient && failureCounts[statusKey] < 2) return;
+
+  const isRecovery = state === 'healthy';
+  if (isRecovery && previous === 'unknown') {
+    statusHistory[statusKey] = state;
+    return;
+  }
+
+  const sent = await sendTelegramAlert({ title, level, details: { Project: projectName, ...details } });
+  if (sent) statusHistory[statusKey] = state;
+  if (isRecovery || (!sent && failureCounts[statusKey] > 2)) return;
+  try {
+    await SystemLog.create({ projectName, level, type, message, statusCode, latencyMs, details, telegramSent: sent });
+  } catch (error) {
+    console.warn('⚠️ Could not save client service log:', error.message);
+  }
+}
 
 // In-memory cache for ultra-fast dashboard queries
 let cachedClientServices = null;
@@ -59,33 +89,23 @@ async function checkBrevoAccount({
       const errData = await response.json().catch(() => ({}));
       const errorMsg = errData.message || `HTTP ${response.status} ${response.statusText}`;
 
-      // Status changed to error -> Alert!
-      if (statusHistory[statusKey] !== 'error') {
-        statusHistory[statusKey] = 'error';
-
-        await SystemLog.create({
-          projectName,
-          level: 'critical',
-          type: 'EMAIL_FAILURE',
-          message: `Brevo Email API failed: ${errorMsg}`,
-          statusCode: response.status,
-          latencyMs,
-          details: { error: errorMsg },
-          telegramSent: true,
-        });
-
-        await sendTelegramAlert({
-          title: `${projectName} - Brevo Email Failed`,
-          level: 'critical',
-          details: {
-            'Project': projectName,
-            'Service': 'Brevo Email API',
-            'Status': `HTTP ${response.status} Failed`,
-            'Error Reason': errorMsg,
-          },
-          footer: 'Action Required: Check Brevo API Key or account standing.',
-        });
-      }
+      await reportState(statusKey, 'error', {
+        projectName,
+        title: 'Email service is not working',
+        level: 'critical',
+        type: 'EMAIL_FAILURE',
+        message: `Brevo Email API failed: ${errorMsg}`,
+        statusCode: response.status,
+        latencyMs,
+        transient: response.status >= 500 || response.status === 429,
+        details: {
+          Issue: 'Brevo refused the connection',
+          Error: errorMsg,
+          'What Happened': 'Customers will not receive order or enquiry emails.',
+          'How to Resolve': 'In Brevo, check the API key, the authorised IP list and the account status.',
+          Status: response.status,
+        },
+      });
 
       return {
         id,
@@ -113,63 +133,32 @@ async function checkBrevoAccount({
     if (isQuotaExceeded) currentStatus = 'quota_exceeded';
     else if (isQuotaWarning) currentStatus = 'quota_warning';
 
-    // Trigger quota alert if state transitioned
-    if (isQuotaExceeded && statusHistory[statusKey] !== 'quota_exceeded') {
-      statusHistory[statusKey] = 'quota_exceeded';
-
-      await SystemLog.create({
-        projectName,
+    const quotaAlert = {
+      healthy: {
+        title: 'Email service is working again',
+        level: 'success',
+        details: { 'Credits left': remainingCredits },
+      },
+      quota_warning: {
+        title: 'Email limit is almost used up',
+        level: 'warn',
+        type: 'EMAIL_QUOTA_WARNING',
+        message: `Only ${remainingCredits} Brevo emails left`,
+        details: { Issue: `Only ${remainingCredits} emails left`, 'How to Resolve': 'Wait for the daily reset or add Brevo credits.' },
+      },
+      quota_exceeded: {
+        title: 'Email limit is used up',
         level: 'critical',
         type: 'EMAIL_QUOTA_EXCEEDED',
-        message: `Brevo Daily Email Limit Exceeded! 0 credits remaining.`,
-        statusCode: 200,
-        latencyMs,
-        details: { credits: remainingCredits, plan: planType },
-        telegramSent: true,
-      });
-
-      await sendTelegramAlert({
-        title: `${projectName} - Email Limit Exceeded`,
-        level: 'critical',
+        message: 'Brevo email limit reached: 0 credits left',
         details: {
-          'Project': projectName,
-          'Service': 'Brevo Transactional Email',
-          'Credits Remaining': `${remainingCredits} / 300 daily limit`,
-          'Status': 'OUT OF CREDITS ❌',
+          Issue: 'No email credits left in Brevo',
+          'What Happened': 'Customers will not receive emails until the limit resets.',
+          'How to Resolve': 'Wait for the daily reset or upgrade the Brevo plan.',
         },
-        footer: 'Customer notifications will NOT send until midnight reset or quota upgrade.',
-      });
-    } else if (isQuotaWarning && statusHistory[statusKey] !== 'quota_warning') {
-      statusHistory[statusKey] = 'quota_warning';
-
-      await sendTelegramAlert({
-        title: `${projectName} - Email Quota Warning`,
-        level: 'warn',
-        details: {
-          'Project': projectName,
-          'Service': 'Brevo Transactional Email',
-          'Remaining Credits': `${remainingCredits} emails left`,
-          'Warning': 'Approaching daily 300 free limit',
-        },
-        footer: 'Monitor enquiries/orders or upgrade Brevo credits.',
-      });
-    } else if (currentStatus === 'healthy' && statusHistory[statusKey] !== 'healthy' && statusHistory[statusKey] !== 'unknown') {
-      // Recovery Alert
-      statusHistory[statusKey] = 'healthy';
-      await sendTelegramAlert({
-        title: `${projectName} - Email Restored`,
-        level: 'info',
-        details: {
-          'Project': projectName,
-          'Service': 'Brevo Email API',
-          'Credits Available': `${remainingCredits}`,
-          'Status': 'Active & Ready ✅',
-        },
-        footer: 'Email dispatch is operating normally.',
-      });
-    } else {
-      statusHistory[statusKey] = currentStatus;
-    }
+      },
+    }[currentStatus];
+    await reportState(statusKey, currentStatus, { projectName, statusCode: 200, latencyMs, ...quotaAlert });
 
     return {
       id,
@@ -192,20 +181,21 @@ async function checkBrevoAccount({
     const latencyMs = Date.now() - startTime;
     const errorMsg = error.name === 'AbortError' ? 'Brevo API Timed Out (12s limit)' : error.message;
 
-    if (statusHistory[statusKey] !== 'error') {
-      statusHistory[statusKey] = 'error';
-
-      await sendTelegramAlert({
-        title: `${projectName} - Brevo API Unreachable`,
-        level: 'critical',
-        details: {
-          'Project': projectName,
-          'Service': 'Brevo Email API',
-          'Error Reason': errorMsg,
-        },
-        footer: 'Check internet connectivity or Brevo server status.',
-      });
-    }
+    await reportState(statusKey, 'error', {
+      projectName,
+      title: 'Email service is not reachable',
+      level: 'critical',
+      type: 'EMAIL_FAILURE',
+      message: errorMsg,
+      statusCode: 0,
+      latencyMs,
+      transient: true,
+      details: {
+        Issue: 'Brevo did not answer two checks in a row',
+        Error: errorMsg,
+        'How to Resolve': 'Check status.brevo.com. No change is needed in the project if Brevo is down.',
+      },
+    });
 
     return {
       id,
@@ -263,31 +253,23 @@ async function checkTelegramBot({
     if (!response.ok || !data.ok) {
       const errorMsg = data.description || `HTTP ${response.status} ${response.statusText}`;
 
-      if (statusHistory[statusKey] !== 'error') {
-        statusHistory[statusKey] = 'error';
-
-        await SystemLog.create({
-          projectName,
-          level: 'critical',
-          type: 'SERVER_DOWN',
-          message: `Telegram Bot getMe failed: ${errorMsg}`,
-          statusCode: response.status,
-          latencyMs,
-          details: { error: errorMsg },
-          telegramSent: true,
-        });
-
-        await sendTelegramAlert({
-          title: `${projectName} - Telegram Bot Failure`,
-          level: 'critical',
-          details: {
-            'Project': projectName,
-            'Service': serviceType,
-            'Error Reason': errorMsg,
-          },
-          footer: 'Action Required: Check bot token with @BotFather.',
-        });
-      }
+      await reportState(statusKey, 'error', {
+        projectName,
+        title: 'Client Telegram bot is not working',
+        level: 'critical',
+        type: 'TELEGRAM_FAILURE',
+        message: `Telegram bot check failed: ${errorMsg}`,
+        statusCode: response.status,
+        latencyMs,
+        transient: response.status >= 500 || response.status === 429,
+        details: {
+          Issue: 'Telegram rejected the bot token',
+          Error: errorMsg,
+          'What Happened': 'The client will not receive order notifications.',
+          'How to Resolve': 'Check the bot token with @BotFather and update it in Render.',
+          Status: response.status,
+        },
+      });
 
       return {
         id,
@@ -303,21 +285,12 @@ async function checkTelegramBot({
 
     const bot = data.result;
 
-    // Recovery Alert if was down
-    if (statusHistory[statusKey] === 'error') {
-      await sendTelegramAlert({
-        title: `${projectName} - Telegram Bot Restored`,
-        level: 'info',
-        details: {
-          'Project': projectName,
-          'Bot Name': bot.first_name,
-          'Username': `@${bot.username}`,
-          'Status': 'Bot Alive & Online ✅',
-        },
-        footer: 'Client notification alerts are functional.',
-      });
-    }
-    statusHistory[statusKey] = 'healthy';
+    await reportState(statusKey, 'healthy', {
+      projectName,
+      title: 'Client Telegram bot is working again',
+      level: 'success',
+      details: { Bot: `@${bot.username}` },
+    });
 
     return {
       id,
@@ -339,20 +312,21 @@ async function checkTelegramBot({
     const latencyMs = Date.now() - startTime;
     const errorMsg = error.name === 'AbortError' ? 'Telegram API Timed Out' : error.message;
 
-    if (statusHistory[statusKey] !== 'error') {
-      statusHistory[statusKey] = 'error';
-
-      await sendTelegramAlert({
-        title: `${projectName} - Telegram Bot Unreachable`,
-        level: 'critical',
-        details: {
-          'Project': projectName,
-          'Service': 'Telegram Bot API',
-          'Error Reason': errorMsg,
-        },
-        footer: 'Check Telegram network or proxy availability.',
-      });
-    }
+    await reportState(statusKey, 'error', {
+      projectName,
+      title: 'Client Telegram bot is not reachable',
+      level: 'critical',
+      type: 'TELEGRAM_FAILURE',
+      message: errorMsg,
+      statusCode: 0,
+      latencyMs,
+      transient: true,
+      details: {
+        Issue: 'Telegram did not answer two checks in a row',
+        Error: errorMsg,
+        'How to Resolve': 'Usually a short Telegram outage. Check again in a few minutes.',
+      },
+    });
 
     return {
       id,

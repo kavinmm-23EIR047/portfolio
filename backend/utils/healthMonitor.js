@@ -2,278 +2,186 @@ import MonitoredService from '../models/MonitoredService.js';
 import SystemLog from '../models/SystemLog.js';
 import { sendTelegramAlert } from './telegramAlert.js';
 import { checkAllClientServices } from './clientServicesMonitor.js';
-import { getHttpErrorInfo } from './httpErrorGuide.js';
+import { checkOllaibooksTenants } from './ollaibooksMonitor.js';
+import { evaluateProbe, planAlert, formatDuration, isDue } from './healthRules.js';
 
-// Default initial services to monitor (3 Render deployed backends)
-const DEFAULT_SERVICES = [
-  {
-    name: 'Sakthi Frozen Foods E-Commerce',
-    url: process.env.URL_SAKTHI_FROZEN_FOODS || 'https://sakthi-frozen-foods-e-commerce.onrender.com',
-    healthPath: '/api/health',
-    checkIntervalMinutes: 10,
-    isActive: true,
-  },
-  {
-    name: 'Chocolate Mine Client Project',
-    url: process.env.URL_CHOCOLATE_MINE || 'https://chocolate-mine-client-project-mc7x.onrender.com',
-    healthPath: '/health',
-    checkIntervalMinutes: 10,
-    isActive: true,
-  },
-  {
-    name: 'AK Webflair Portfolio Backend',
-    url: process.env.URL_PORTFOLIO_BACKEND || 'https://portfolio-316h.onrender.com',
-    healthPath: '/',
-    checkIntervalMinutes: 10,
-    isActive: true,
-  },
-];
+// The projects to check are stored only in the monitoredservices collection.
+const REQUEST_TIMEOUT_MS = 35000; // Render free tier can need about 30s to wake up
+const CONFIRM_DELAY_MS = 20000;
+const COLD_START_MS = 12000;
+const MAX_WAKE_ATTEMPTS = 6; // about 2 to 5 minutes, enough for a slow Render start
 
-const RETIRED_SERVICE_NAMES = [
-  'Memories Platform Holidays Backend',
-  'Crazy Capture Studio Backend',
-];
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const RETIRED_SERVICE_URLS = [
-  /memories-platform-holidays\.vercel\.app/i,
-  /crazy-capture-studio\.vercel\.app/i,
-];
-
-/**
- * Initializes default services in the database if they don't exist
- */
-export async function seedMonitoredServices() {
+async function probe(targetUrl) {
+  const startTime = Date.now();
   try {
-    // Remove only these retired website monitors; keep project showcase data intact.
-    await MonitoredService.deleteMany({
-      $or: [
-        { name: { $in: RETIRED_SERVICE_NAMES } },
-        ...RETIRED_SERVICE_URLS.map((url) => ({ url: { $regex: url } })),
-      ],
+    const response = await fetch(targetUrl, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: { 'User-Agent': 'AKWebflair-Uptime-Bot/1.0' },
     });
-
-    for (const service of DEFAULT_SERVICES) {
-      const exists = await MonitoredService.findOne({ name: service.name });
-      if (!exists) {
-        await MonitoredService.create(service);
-        console.log(`📦 Seeded default service to monitor: ${service.name}`);
-      } else {
-        // Ensure URL and health path are updated
-        exists.url = service.url;
-        exists.healthPath = service.healthPath;
-        await exists.save();
-      }
-    }
+    const body = (await response.text()).slice(0, 5000);
+    return {
+      ...evaluateProbe({ status: response.status, body, routing: response.headers.get('x-render-routing') }),
+      statusCode: response.status,
+      latencyMs: Date.now() - startTime,
+    };
   } catch (error) {
-    console.error('⚠️ Could not seed monitored services:', error.message);
+    const timedOut = error.name === 'TimeoutError' || error.name === 'AbortError';
+    const message = timedOut ? 'No answer within 35 seconds' : error.cause?.message || error.message;
+    return { ...evaluateProbe({ status: 0, networkError: message }), statusCode: 0, latencyMs: Date.now() - startTime };
   }
 }
 
+async function saveLog(entry) {
+  try {
+    await SystemLog.create(entry);
+  } catch (error) {
+    console.warn('⚠️ Could not save health log:', error.message);
+  }
+}
 
 /**
- * Pings a single service, measures latency, detects cold boots & downtime, and triggers alerts
+ * Checks one service. The request itself starts a sleeping Render server, so keep
+ * trying until it is up. Any other failure is confirmed by a second check. Only then
+ * there is one DOWN alert, an hourly reminder and one recovery alert.
  */
 export async function pingService(service) {
-  const targetUrl = service.url.replace(/\/$/, '') + (service.healthPath.startsWith('/') ? service.healthPath : '/' + service.healthPath);
-  const startTime = Date.now();
-  let status = 'offline';
-  let statusCode = null;
-  let latencyMs = 0;
-  let errorMessage = '';
-  let telegramSent = false;
+  const targetUrl = service.url.replace(/\/$/, '') + (service.healthPath.startsWith('/') ? service.healthPath : `/${service.healthPath}`);
 
-  const previousStatus = service.lastStatus || 'unknown';
+  const startedAt = Date.now();
+  const first = await probe(targetUrl);
+  let result = first;
+  // Already known to be down: one retry is enough, the next cycle tries again.
+  const maxAttempts = service.consecutiveFailures > 0 ? 2 : MAX_WAKE_ATTEMPTS;
+  for (let attempt = 2; !result.healthy && attempt <= (result.waking ? maxAttempts : 2); attempt += 1) {
+    await wait(CONFIRM_DELAY_MS);
+    result = await probe(targetUrl);
+  }
 
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 35000); // 35 seconds max timeout for cold boots
+  const now = new Date();
+  const wasAsleep = result.healthy && (first.waking || first.latencyMs > COLD_START_MS);
+  const wakeUpMs = wasAsleep ? Math.max(1000, now - startedAt) : 0;
+  const status = !result.healthy ? 'offline' : wakeUpMs ? 'cold_boot' : 'online';
+  const action = planAlert(service, result.healthy, now);
+  const downFor = service.downSince ? formatDuration(now - service.downSince) : '';
+  const base = { Project: service.name };
 
-    const response = await fetch(targetUrl, {
-      method: 'GET',
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'AKWebflair-Uptime-Bot/1.0',
-      },
-    });
+  if (!result.healthy) {
+    service.consecutiveFailures = (service.consecutiveFailures || 0) + 1;
+    service.lastError = result.error;
+    service.downSince = service.downSince || now;
 
-    clearTimeout(timeout);
-    latencyMs = Date.now() - startTime;
-    statusCode = response.status;
-
-    if (response.ok || response.status === 304 || response.status === 200 || response.status === 401) {
-      // Considered alive
-      if (latencyMs > 12000) {
-        // Cold start detection (woke up after sleep)
-        status = 'cold_boot';
-        console.log(`❄️ [COLD START] ${service.name} took ${(latencyMs / 1000).toFixed(1)}s to wake up.`);
-
-        // Log cold start
-        await SystemLog.create({
-          projectName: service.name,
-          level: 'warn',
-          type: 'COLD_START',
-          message: `Render free tier cold start detected (${(latencyMs / 1000).toFixed(1)}s response time). Server is now awake.`,
-          statusCode,
-          latencyMs,
-          details: { url: targetUrl, responseTimeSec: (latencyMs / 1000).toFixed(1) },
-          telegramSent: true,
-        });
-
-        telegramSent = await sendTelegramAlert({
-          title: 'Render Free Tier Cold Start',
-          level: 'warn',
-          details: {
-            'Project': service.name,
-            'URL': targetUrl,
-            'Wake-up Time': `${(latencyMs / 1000).toFixed(1)} seconds`,
-            'Status': 'Awake & Active Now ✅',
-          },
-          footer: 'Keep-alive ping will now prevent server from sleeping.',
-        });
-      } else {
-        status = 'online';
-      }
-
-      // If it was offline and is now back online, send recovery alert!
-      if (previousStatus === 'offline') {
-        await sendTelegramAlert({
-          title: 'Service Recovered (Back Online)',
-          level: 'info',
-          details: {
-            'Project': service.name,
-            'URL': targetUrl,
-            'Status Code': statusCode,
-            'Latency': `${latencyMs}ms`,
-          },
-          footer: 'The service is responding normally again.',
-        });
-      }
-
-      service.consecutiveFailures = 0;
-      service.lastError = '';
-    } else {
-      // Server returned HTTP 500, 502, 503, 504 etc.
-      status = 'offline';
-      errorMessage = `HTTP ${response.status} ${response.statusText}`;
-      service.consecutiveFailures = (service.consecutiveFailures || 0) + 1;
-      service.lastError = errorMessage;
-
-      const errorGuide = getHttpErrorInfo(response.status, errorMessage);
-
-      await SystemLog.create({
+    if (action) {
+      const sent = await sendTelegramAlert({
+        title: action === 'reminder' ? `Still down after ${downFor}` : 'Website/API is down',
+        level: 'critical',
+        details: {
+          ...base,
+          Issue: result.issue,
+          Error: result.error,
+          'What Happened': result.whatHappened,
+          'How to Resolve': result.resolution,
+          URL: targetUrl,
+        },
+        footer: 'Checked more than once before alerting.',
+      });
+      // Left unset when delivery fails, so the next check tries again.
+      if (sent) service.lastAlertAt = now;
+      await saveLog({
         projectName: service.name,
         level: 'critical',
         type: 'SERVER_DOWN',
-        message: `Server returned error status: ${errorMessage}`,
-        statusCode,
-        latencyMs,
-        details: {
-          url: targetUrl,
-          error: errorMessage,
-          issue: errorGuide.issue,
-          whatHappened: errorGuide.whatHappened,
-          resolution: errorGuide.resolution,
-        },
-        telegramSent: true,
-      });
-
-      telegramSent = await sendTelegramAlert({
-        title: `${service.name} - ${errorGuide.status} ${errorGuide.name}`,
-        level: 'critical',
-        details: {
-          'Project': service.name,
-          'URL': targetUrl,
-          'Status Code': `${statusCode} (${response.statusText || errorGuide.name})`,
-          'Issue': errorGuide.issue,
-          'What Happened': errorGuide.whatHappened,
-          'How to Resolve': errorGuide.resolution,
-          'Consecutive Failures': service.consecutiveFailures,
-        },
-        footer: 'Check deployment logs on Render/Server immediately!',
+        message: `${result.issue}: ${result.error}`,
+        statusCode: result.statusCode,
+        latencyMs: result.latencyMs,
+        details: { url: targetUrl, issue: result.issue, whatHappened: result.whatHappened, resolution: result.resolution },
+        telegramSent: sent,
       });
     }
-  } catch (error) {
-    latencyMs = Date.now() - startTime;
-    status = 'offline';
-    errorMessage = error.name === 'AbortError' ? 'Request Timed Out (35s Limit)' : error.message;
-    service.consecutiveFailures = (service.consecutiveFailures || 0) + 1;
-    service.lastError = errorMessage;
-
-    const errorGuide = getHttpErrorInfo(0, errorMessage);
-
-    // Only alert if it's the first failure or every 3rd failure to prevent spam
-    if (service.consecutiveFailures === 1 || service.consecutiveFailures % 3 === 0) {
-      await SystemLog.create({
+  } else {
+    let recoverySent = true;
+    if (action === 'recovered') {
+      recoverySent = await sendTelegramAlert({
+        title: 'Back online',
+        level: 'success',
+        details: { ...base, 'Was down for': downFor || undefined, 'Response time': `${result.latencyMs} ms`, URL: targetUrl },
+      });
+      await saveLog({
         projectName: service.name,
-        level: 'critical',
-        type: 'SERVER_DOWN',
-        message: `Service unreachable or crashed: ${errorMessage}`,
-        statusCode: 0,
-        latencyMs,
-        details: {
-          url: targetUrl,
-          error: errorMessage,
-          issue: errorGuide.issue,
-          whatHappened: errorGuide.whatHappened,
-          resolution: errorGuide.resolution,
-        },
-        telegramSent: true,
+        level: 'info',
+        type: 'SERVER_RECOVERED',
+        message: `Service is back online${downFor ? ` after ${downFor}` : ''}`,
+        statusCode: result.statusCode,
+        latencyMs: result.latencyMs,
+        details: { url: targetUrl },
+        telegramSent: recoverySent,
       });
-
-      telegramSent = await sendTelegramAlert({
-        title: `${service.name} - Service Down / Unreachable`,
-        level: 'critical',
+    } else if (wakeUpMs) {
+      const seconds = (wakeUpMs / 1000).toFixed(0);
+      const sent = await sendTelegramAlert({
+        title: `Server was asleep and was started automatically in ${seconds} seconds`,
+        level: 'warn',
         details: {
-          'Project': service.name,
-          'URL': targetUrl,
-          'Status Code': '0 (Timeout / Unreachable)',
-          'Issue': errorGuide.issue,
-          'What Happened': errorGuide.whatHappened,
-          'How to Resolve': errorGuide.resolution,
-          'Consecutive Failures': service.consecutiveFailures,
+          ...base,
+          'What Happened': 'Render free plan puts a server to sleep when it gets no traffic. It is working now.',
+          'How to Resolve': 'Nothing urgent. If it repeats often, upgrade the Render plan.',
         },
-        footer: 'Server did not respond within 35s. Check hosting provider.',
       });
+      await saveLog({
+        projectName: service.name,
+        level: 'warn',
+        type: 'COLD_START',
+        message: `Server took ${seconds}s to wake up`,
+        statusCode: result.statusCode,
+        latencyMs: wakeUpMs,
+        details: { url: targetUrl },
+        telegramSent: sent,
+      });
+    }
+    service.consecutiveFailures = 0;
+    service.lastError = '';
+    if (recoverySent) {
+      service.downSince = null;
+      service.lastAlertAt = null;
     }
   }
 
-  // Update service state in database
   service.lastStatus = status;
-  service.lastStatusCode = statusCode;
-  service.lastLatencyMs = latencyMs;
-  service.lastChecked = new Date();
-
+  service.lastStatusCode = result.statusCode;
+  service.lastLatencyMs = result.latencyMs;
+  service.lastChecked = now;
   await service.save();
 
   return {
     name: service.name,
     status,
-    statusCode,
-    latencyMs,
-    errorMessage,
+    statusCode: result.statusCode,
+    latencyMs: result.latencyMs,
+    errorMessage: result.error || '',
     lastChecked: service.lastChecked,
   };
 }
 
 /**
- * Pings all active monitored services
+ * Pings the active services that are due, or all of them with force.
  */
-export async function checkAllServices() {
+export async function checkAllServices({ force = false } = {}) {
   try {
     const services = await MonitoredService.find({ isActive: true });
     if (!services || services.length === 0) {
-      await seedMonitoredServices();
+      console.warn('⚠️ No projects to monitor. Add them in the admin dashboard or the monitoredservices collection.');
       return;
     }
 
-    console.log(`🔍 [HEALTH MONITOR] Checking ${services.length} services...`);
-    for (const service of services) {
-      // Don't alert if local backend is testing localhost and offline in non-dev
-      if (service.url.includes('localhost') && process.env.NODE_ENV === 'production') {
-        continue;
-      }
-      await pingService(service);
-    }
+    const due = services.filter((service) => force || isDue(service));
+    console.log(`🔍 [HEALTH MONITOR] Checking ${due.length} of ${services.length} services...`);
+    // In parallel, so one slow or sleeping service does not delay the others.
+    const checks = await Promise.allSettled(due
+      .filter((service) => !(service.url.includes('localhost') && process.env.NODE_ENV === 'production'))
+      .map((service) => pingService(service)));
+    checks.filter((check) => check.status === 'rejected')
+      .forEach((check) => console.error('Health check could not finish:', check.reason));
 
     // Also run proactive checks for client Email & Telegram services
     try {
@@ -281,28 +189,42 @@ export async function checkAllServices() {
     } catch (clientErr) {
       console.error('⚠️ Error checking client services:', clientErr.message);
     }
+
+    // After the pings, so the Ollaibooks server is already awake.
+    try {
+      await checkOllaibooksTenants({ force });
+    } catch (tenantErr) {
+      console.error('⚠️ Error checking Ollaibooks tenants:', tenantErr.message);
+    }
   } catch (error) {
     console.error('❌ Error during health check cycle:', error.message);
   }
 }
 
 /**
- * Starts the recurring health check & Render Keep-Alive worker (every 10 minutes)
+ * Starts the recurring health check, which also keeps Render free services awake.
+ * Runs only on Render (or with ENABLE_HEALTH_MONITOR=true): a second copy on a laptop
+ * would send duplicate alerts and write local URLs into the live database.
  */
-export function startHealthMonitor(intervalMinutes = 10) {
-  console.log(`⏰ Starting Health Monitor & Render Keep-Alive (every ${intervalMinutes} mins)...`);
-  
-  // Seed first
-  seedMonitoredServices().then(() => {
-    // Initial run after 5 seconds
-    setTimeout(() => {
-      checkAllServices();
-    }, 5000);
-  });
+export function startHealthMonitor(intervalMinutes = 5) {
+  if (!process.env.RENDER && process.env.ENABLE_HEALTH_MONITOR !== 'true') {
+    console.log('⏸️ Health monitor is off on this computer. Set ENABLE_HEALTH_MONITOR=true to run it here.');
+    return;
+  }
+  console.log(`⏰ Health monitor started (every ${intervalMinutes} minutes)`);
 
-  // Recurring loop
-  const intervalMs = intervalMinutes * 60 * 1000;
-  setInterval(() => {
-    checkAllServices();
-  }, intervalMs);
+  let running = false;
+  const run = async () => {
+    if (running) return;
+    running = true;
+    try {
+      await checkAllServices();
+    } finally {
+      running = false;
+    }
+  };
+
+  // Wait a minute so a new deployment is live before it checks itself.
+  setTimeout(run, 60000);
+  setInterval(run, intervalMinutes * 60 * 1000);
 }

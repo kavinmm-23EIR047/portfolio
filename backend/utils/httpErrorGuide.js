@@ -184,3 +184,28 @@ export function getHttpErrorInfo(code, customMessage = "") {
   };
 }
 
+
+/** Known error texts, most specific first, explained in plain words. */
+const ERROR_PATTERNS = [
+  [/heap out of memory|ENOMEM/i, 'Server ran out of memory', 'The app used more memory than its hosting plan allows.', 'Restart the service, then look for large queries or uploads. Upgrade the plan if it repeats.'],
+  [/bad auth|authentication failed.*mongo|mongo.*authentication failed/i, 'Database login failed', 'MongoDB rejected the username or password.', 'Check MONGODB_URI / MONGO_URI in the Render environment.'],
+  [/MongoServerSelection|MongoNetwork|buffering timed out|mongo.*(ECONNREFUSED|ETIMEDOUT|ENOTFOUND)|whitelist/i, 'Database not reachable', 'The app could not connect to MongoDB.', 'Check that the Atlas cluster is running, Network Access allows Render, and the connection URI is correct.'],
+  [/E11000|duplicate key/i, 'Duplicate record', 'The app tried to save a record that already exists.', 'Check for a double submit, or handle the duplicate in that route.'],
+  [/validation failed|ValidationError|Cast to \w+ failed/i, 'Invalid data', 'The data did not match what the database expects.', 'Compare the field named in the error with the form and the model.'],
+  [/razorpay|payment/i, 'Payment problem', 'A payment step failed.', 'Check this payment in the Razorpay dashboard and confirm the API keys and webhook secret.'],
+  [/quota|daily limit|limit exceeded|not enough credits/i, 'Service limit reached', 'A connected service has reached its usage limit.', 'Check the quota for the service named in the error. Wait for the reset or upgrade.'],
+  [/brevo|smtp|nodemailer|EAUTH|Invalid login/i, 'Email problem', 'The email service refused or failed to send a message.', 'Check the email API key or password and the account status.'],
+  [/jwt|token.*(expired|invalid)|invalid signature/i, 'Login token problem', 'A login token was expired or invalid.', 'If many users are affected, check that JWT_SECRET has not changed.'],
+  [/EADDRINUSE/i, 'Port already in use', 'Another process is using the same port.', 'Stop the other process, or use process.env.PORT.'],
+  [/ENOTFOUND|EAI_AGAIN/i, 'Address not found', 'The app could not find a server it needs to call.', 'Check the host name in the error and the matching environment variable.'],
+  [/ECONNREFUSED|ECONNRESET|ETIMEDOUT|timed? ?out|fetch failed/i, 'Connection failed', 'A service the app depends on did not answer.', 'Check that the service named in the error is running.'],
+  [/Cannot read propert|is not a function|is not defined|undefined/i, 'Code bug', 'The code used a value that does not exist.', 'Open the code line shown in this alert and check for a missing value.'],
+];
+
+/** Explains an error from its own text, or returns null when it is not recognised. */
+export function diagnoseError(message = '') {
+  const match = ERROR_PATTERNS.find(([pattern]) => pattern.test(message));
+  if (!match) return null;
+  const [, issue, whatHappened, resolution] = match;
+  return { issue, whatHappened, resolution };
+}

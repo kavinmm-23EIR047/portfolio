@@ -3,6 +3,8 @@ import MonitoredService from '../models/MonitoredService.js';
 import { pingService, checkAllServices } from '../utils/healthMonitor.js';
 import { testTelegramConnection, sendTelegramAlert } from '../utils/telegramAlert.js';
 import { getClientServicesStatus, checkAllClientServices } from '../utils/clientServicesMonitor.js';
+import { getTenantStatus, checkOllaibooksTenants } from '../utils/ollaibooksMonitor.js';
+import { requireAdmin } from './adminRoutes.js';
 
 const router = express.Router();
 
@@ -84,7 +86,7 @@ router.post('/ping/:id', async (req, res) => {
 // POST manual ping all services
 router.post('/ping-all', async (req, res) => {
   try {
-    await checkAllServices();
+    await checkAllServices({ force: true });
     const services = await MonitoredService.find().sort({ createdAt: -1 });
     res.json({ success: true, message: 'All services pinged successfully', services });
   } catch (error) {
@@ -101,6 +103,24 @@ router.post('/test-telegram', async (req, res) => {
     } else {
       res.status(400).json({ success: false, message: '❌ Could not deliver message to Telegram. Check bot token and chat ID.' });
     }
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Customer names and billing states are private, so these two need an admin session.
+router.get('/tenants', requireAdmin, async (req, res) => {
+  try {
+    res.json({ success: true, ...(await getTenantStatus()) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post('/tenants/check', requireAdmin, async (req, res) => {
+  try {
+    await checkOllaibooksTenants({ force: true });
+    res.json({ success: true, ...(await getTenantStatus()) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

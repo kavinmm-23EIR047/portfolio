@@ -47,6 +47,14 @@ const monitoredServiceSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  downSince: {
+    type: Date,
+    default: null,
+  },
+  lastAlertAt: {
+    type: Date,
+    default: null,
+  },
   createdAt: {
     type: Date,
     default: Date.now,
