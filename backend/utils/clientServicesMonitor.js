@@ -46,6 +46,21 @@ export async function reportState(statusKey, state, { projectName, title, level,
 let cachedClientServices = null;
 let lastCheckedTimestamp = null;
 
+const RETRY_DELAY_MS = 1500;
+
+/** Fetches with a time limit. A dropped connection is tried once more, so one network blip is not shown as an error. */
+async function fetchWithRetry(url, { timeoutMs, ...options }, service) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+    } catch (error) {
+      if (error.name === 'TimeoutError') throw new Error(`${service} did not answer within ${timeoutMs / 1000} seconds`);
+      if (attempt === 2) throw new Error(`Could not connect to ${service} (tried twice)`);
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    }
+  }
+}
+
 /**
  * Generic Brevo Account API and Daily Quota Health Check
  */
@@ -73,19 +88,15 @@ async function checkBrevoAccount({
   }
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
-
-    const response = await fetch('https://api.brevo.com/v3/account', {
+    const response = await fetchWithRetry('https://api.brevo.com/v3/account', {
+      timeoutMs: 12000,
       method: 'GET',
       headers: {
         'accept': 'application/json',
         'api-key': apiKey,
       },
-      signal: controller.signal,
-    });
+    }, 'Brevo');
 
-    clearTimeout(timeout);
     const latencyMs = Date.now() - startTime;
 
     if (!response.ok) {
@@ -183,7 +194,7 @@ async function checkBrevoAccount({
     };
   } catch (error) {
     const latencyMs = Date.now() - startTime;
-    const errorMsg = error.name === 'AbortError' ? 'Brevo API Timed Out (12s limit)' : error.message;
+    const errorMsg = error.message;
 
     await reportState(statusKey, 'error', {
       projectName,
@@ -242,15 +253,11 @@ async function checkTelegramBot({
   }
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-
-    const response = await fetch(`https://api.telegram.org/bot${token}/getMe`, {
+    const response = await fetchWithRetry(`https://api.telegram.org/bot${token}/getMe`, {
+      timeoutMs: 10000,
       method: 'GET',
-      signal: controller.signal,
-    });
+    }, 'Telegram');
 
-    clearTimeout(timeout);
     const latencyMs = Date.now() - startTime;
     const data = await response.json();
 
@@ -315,7 +322,7 @@ async function checkTelegramBot({
     };
   } catch (error) {
     const latencyMs = Date.now() - startTime;
-    const errorMsg = error.name === 'AbortError' ? 'Telegram API Timed Out' : error.message;
+    const errorMsg = error.message;
 
     await reportState(statusKey, 'error', {
       projectName,
