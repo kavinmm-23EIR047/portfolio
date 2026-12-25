@@ -17,7 +17,7 @@ const failureCounts = {};
  * Telegram accepts the alert, so an undelivered alert is retried on the next check.
  */
 export async function reportState(statusKey, state, { projectName, title, level, type, message, details, statusCode, latencyMs, transient = false }) {
-  const previous = statusHistory[statusKey];
+  const previous = statusHistory[statusKey] || 'unknown';
   failureCounts[statusKey] = state === 'error' ? (failureCounts[statusKey] || 0) + 1 : 0;
   if (previous === state) return;
   // A single timeout is common; wait for a second failure before alerting.

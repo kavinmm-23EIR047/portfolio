@@ -4,6 +4,7 @@ import { pingService, checkAllServices } from '../utils/healthMonitor.js';
 import { testTelegramConnection, sendTelegramAlert } from '../utils/telegramAlert.js';
 import { getClientServicesStatus, checkAllClientServices } from '../utils/clientServicesMonitor.js';
 import { getTenantStatus, checkOllaibooksTenants } from '../utils/ollaibooksMonitor.js';
+import { getRenderUsage } from '../utils/renderUsage.js';
 import { requireAdmin } from './adminRoutes.js';
 
 const router = express.Router();
@@ -108,7 +109,7 @@ router.post('/test-telegram', async (req, res) => {
   }
 });
 
-// Customer names and billing states are private, so these two need an admin session.
+// Customer names and billing states are private, so these need an admin session.
 router.get('/tenants', requireAdmin, async (req, res) => {
   try {
     res.json({ success: true, ...(await getTenantStatus()) });
@@ -121,6 +122,15 @@ router.post('/tenants/check', requireAdmin, async (req, res) => {
   try {
     await checkOllaibooksTenants({ force: true });
     res.json({ success: true, ...(await getTenantStatus()) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET running hours of free Render services in this month
+router.get('/render-usage', requireAdmin, async (req, res) => {
+  try {
+    res.json({ success: true, ...(await getRenderUsage()) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

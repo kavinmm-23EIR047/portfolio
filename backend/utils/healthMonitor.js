@@ -3,6 +3,7 @@ import SystemLog from '../models/SystemLog.js';
 import { sendTelegramAlert } from './telegramAlert.js';
 import { checkAllClientServices } from './clientServicesMonitor.js';
 import { checkOllaibooksTenants } from './ollaibooksMonitor.js';
+import { checkRenderUsage } from './renderUsage.js';
 import { evaluateProbe, planAlert, formatDuration, isDue } from './healthRules.js';
 
 // The projects to check are stored only in the monitoredservices collection.
@@ -195,6 +196,12 @@ export async function checkAllServices({ force = false } = {}) {
       await checkOllaibooksTenants({ force });
     } catch (tenantErr) {
       console.error('⚠️ Error checking Ollaibooks tenants:', tenantErr.message);
+    }
+
+    try {
+      await checkRenderUsage();
+    } catch (usageErr) {
+      console.error('⚠️ Error counting Render hours:', usageErr.message);
     }
   } catch (error) {
     console.error('❌ Error during health check cycle:', error.message);

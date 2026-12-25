@@ -24,7 +24,7 @@ const isStale = (service) =>
   service.lastChecked &&
   Date.now() - new Date(service.lastChecked) > ((service.checkIntervalMinutes || 10) + 15) * 60000;
 
-function findProblems({ services, clientServices, tenants }) {
+function findProblems({ services, clientServices, tenants, usage }) {
   const problems = [];
   for (const service of services?.services || []) {
     if (service.isActive === false) continue;
@@ -44,6 +44,14 @@ function findProblems({ services, clientServices, tenants }) {
   if (tenants?.error) problems.push({ project: "Ollaibooks tenants", issue: `Not being checked: ${tenants.error}` });
   for (const tenant of tenants?.tenants || []) {
     if (tenant.state !== "healthy") problems.push({ project: `Ollaibooks: ${tenant.name}`, issue: tenant.issue });
+  }
+  for (const workspace of usage?.workspaces || []) {
+    if (workspace.state !== "healthy") {
+      problems.push({
+        project: `Render: ${workspace.name}`,
+        issue: `${workspace.state === "nearly_used" ? "Free hours are almost used up" : "Free hours will run out this month"}. Render then suspends every free service in this workspace.`,
+      });
+    }
   }
   return problems;
 }
@@ -82,6 +90,7 @@ export default function StatusTab({ backendUrl, adminToken, onOpenLogs }) {
       ["clientServices", "/api/monitor/client-services", "email and Telegram status"],
       ["tenants", "/api/monitor/tenants", "Ollaibooks tenants"],
       ["errors", "/api/logs/summary", "recent errors"],
+      ["usage", "/api/monitor/render-usage", "Render hours"],
     ];
     const results = await Promise.all(
       sources.map(async ([key, path, label]) => {
@@ -229,6 +238,46 @@ export default function StatusTab({ backendUrl, adminToken, onOpenLogs }) {
             );
           })}
         </Table>
+      </Card>
+
+      <Card title="Render free hours this month" note="Each Render workspace gets 750 hours a month, shared by all its free services. Counted every hour.">
+        {data.usage && !data.usage.configured && (
+          <p className="text-xs text-[#64748B]">Not set up yet. Add RENDER_API_KEYS to the central backend in Render.</p>
+        )}
+        {data.usage?.errors?.length > 0 && (
+          <p className="text-xs text-rose-700 font-medium">Not fully counted: {data.usage.errors.join("; ")}</p>
+        )}
+        {data.usage?.configured && !data.usage.workspaces.length && !data.usage.errors.length && (
+          <p className="text-xs text-[#64748B]">Waiting for the first count.</p>
+        )}
+        {(data.usage?.workspaces || []).map((workspace) => (
+          <div key={workspace.id} className="mb-5 last:mb-0">
+            <div className="flex flex-wrap justify-between gap-x-4 text-xs text-[#0F172A]">
+              <span className="font-extrabold">{workspace.name}</span>
+              <span>
+                <b>{workspace.hours.toFixed(1)}</b> of {workspace.limit} hours, about {Math.round(workspace.projectedHours)} by month end
+              </span>
+            </div>
+            <progress
+              max={workspace.limit}
+              value={Math.min(workspace.hours, workspace.limit)}
+              aria-label={`Hours used by ${workspace.name}`}
+              className={`w-full h-2 mt-1.5 ${workspace.state === "healthy" ? "accent-emerald-600" : "accent-rose-600"}`}
+            />
+            <Table headings={["Project", "Hours used", "Counted since"]}>
+              {workspace.services.map((service) => (
+                <tr key={service.id} className="border-t border-[#F1F5F9] text-[#0F172A]">
+                  <td className="py-2.5 pr-4 font-bold">
+                    {service.project || service.name}
+                    {service.suspended && <span className="text-rose-700"> (suspended)</span>}
+                  </td>
+                  <td className="py-2.5 pr-4">{service.hours.toFixed(1)}</td>
+                  <td className="py-2.5 whitespace-nowrap">{formatTime(service.countedFrom)}</td>
+                </tr>
+              ))}
+            </Table>
+          </div>
+        ))}
       </Card>
 
       <Card title="Email and Telegram">
