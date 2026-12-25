@@ -4,6 +4,7 @@ import { sendTelegramAlert } from './telegramAlert.js';
 import { checkAllClientServices } from './clientServicesMonitor.js';
 import { checkOllaibooksTenants } from './ollaibooksMonitor.js';
 import { checkRenderUsage } from './renderUsage.js';
+import { resolveLogs } from './logQueries.js';
 import { evaluateProbe, planAlert, formatDuration, isDue } from './healthRules.js';
 
 // The projects to check are stored only in the monitoredservices collection.
@@ -96,12 +97,13 @@ export async function pingService(service) {
         message: `${result.issue}: ${result.error}`,
         statusCode: result.statusCode,
         latencyMs: result.latencyMs,
-        details: { url: targetUrl, issue: result.issue, whatHappened: result.whatHappened, resolution: result.resolution },
+        details: { url: targetUrl, issue: result.issue, whatHappened: result.whatHappened, resolution: result.resolution, downSince: service.downSince },
         telegramSent: sent,
       });
     }
   } else {
     let recoverySent = true;
+    if (service.downSince || service.lastAlertAt) await resolveLogs(service.name, ['SERVER_DOWN'], now);
     if (action === 'recovered') {
       recoverySent = await sendTelegramAlert({
         title: 'Back online',

@@ -12,6 +12,8 @@ let siteStatus = 200;
 let brevo = { status: 200, body: { plan: [{ credits: 200 }] } };
 
 SystemLog.create = async (doc) => { logs.push(doc); return doc; };
+const resolved = [];
+SystemLog.updateMany = async (filter, update) => { resolved.push({ project: filter.projectName, types: filter.type.$in, ...update.$set }); };
 globalThis.fetch = async (url, options) => {
   if (url.includes('api.telegram.org')) {
     messages.push(JSON.parse(options.body).text);
@@ -50,6 +52,9 @@ test('a service going down and up sends exactly one alert each way', { timeout: 
   assert.equal(messages.length, 2);
   assert.match(messages[1], /Back online/);
   assert.deepEqual(logs.map((log) => log.type), ['SERVER_DOWN', 'SERVER_RECOVERED']);
+  assert.equal(resolved.length, 1);
+  assert.deepEqual([resolved[0].project, resolved[0].types, resolved[0].resolved], ['Shop', ['SERVER_DOWN'], true]);
+  assert.ok(resolved[0].resolvedAt instanceof Date);
 });
 
 test('email service alerts once per change of state', async () => {

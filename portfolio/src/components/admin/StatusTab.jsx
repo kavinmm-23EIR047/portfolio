@@ -204,6 +204,7 @@ export default function StatusTab({ backendUrl, adminToken, onOpenLogs }) {
                 <td className="py-2.5 pr-4 font-bold text-rose-700">{row.count}</td>
                 <td className="py-2.5 pr-4 min-w-56 break-words">
                   {row.lastStatusCode ? `HTTP ${row.lastStatusCode}: ` : ""}{row.lastMessage.slice(0, 160)}
+                  {row.lastResolved && <span className="font-bold text-emerald-700"> (recovered)</span>}
                 </td>
                 <td className="py-2.5 pr-4 whitespace-nowrap">{formatTime(row.lastSeen)}</td>
                 <td className="py-2.5 whitespace-nowrap">

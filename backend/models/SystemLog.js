@@ -46,6 +46,14 @@ const systemLogSchema = new mongoose.Schema({
   lastSeenAt: {
     type: Date,
   },
+  // Set when the service works again. resolvedAt stays empty if the exact time is not known.
+  resolved: {
+    type: Boolean,
+    default: false,
+  },
+  resolvedAt: {
+    type: Date,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

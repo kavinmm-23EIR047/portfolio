@@ -626,6 +626,7 @@ const AdminDashboard = () => {
   const [telegramStatusMsg, setTelegramStatusMsg] = useState(null);
   const [clientServices, setClientServices] = useState([]);
   const [tenantStatus, setTenantStatus] = useState(null);
+  const [renderUsage, setRenderUsage] = useState({ loading: true });
   const [isCheckingClientServices, setIsCheckingClientServices] = useState(false);
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [serviceForm, setServiceForm] = useState({
@@ -966,6 +967,15 @@ const AdminDashboard = () => {
       const resTenants = await fetch(`${backendUrl}/api/monitor/tenants`, { headers: { Authorization: `Bearer ${adminToken}` } });
       if (resTenants.ok) setTenantStatus(await resTenants.json());
     } catch (err) {}
+
+    try {
+      // Fetch the running hours of each free Render server
+      const resUsage = await fetch(`${backendUrl}/api/monitor/render-usage`, { headers: { Authorization: `Bearer ${adminToken}` } });
+      if (resUsage.ok) setRenderUsage(await resUsage.json());
+      else setRenderUsage({ error: resUsage.status === 401 ? "Log out and log in again to see this" : "Not available" });
+    } catch {
+      setRenderUsage({ error: "Backend not reachable" });
+    }
   };
 
   useEffect(() => {
@@ -1133,6 +1143,20 @@ const AdminDashboard = () => {
     }
   };
 
+
+  // Render hours of one project, for its status card
+  const describeRenderHours = (svc) => {
+    if (!svc.url?.includes(".onrender.com")) return { text: "Not on Render, no hour limit" };
+    if (renderUsage.loading) return { text: "Loading..." };
+    if (renderUsage.error) return { text: renderUsage.error };
+    for (const workspace of renderUsage.workspaces || []) {
+      const usage = workspace.services.find((item) => item.project === svc.name);
+      if (usage) {
+        return { text: `${usage.hours.toFixed(1)} of ${workspace.limit} hours used`, percent: Math.min(100, (workspace.hours / workspace.limit) * 100), warn: workspace.state !== "healthy" };
+      }
+    }
+    return { text: "Add this account's key to RENDER_API_KEYS" };
+  };
 
   // Update Lead Status
   const handleUpdateLeadStatus = async (leadId, newStatus) => {
@@ -2026,7 +2050,7 @@ const AdminDashboard = () => {
                   <p className="text-xs text-[#64748B]">Auto-ping keeps Render free tiers awake & detects downtime</p>
                 </div>
                 <span className="text-xs font-bold text-[#64748B] bg-white px-3 py-1.5 rounded-xl border border-[#CBD5E1]">
-                  Interval: Every 10 Mins
+                  Interval: 5 to 30 mins per project
                 </span>
               </div>
 
@@ -2109,6 +2133,22 @@ const AdminDashboard = () => {
                             </span>
                           </div>
                         </div>
+
+                        {/* Render free hours */}
+                        {(() => {
+                          const usage = describeRenderHours(svc);
+                          return (
+                            <div className="bg-[#F1F5F9] p-2.5 rounded-xl text-xs">
+                              <span className="text-[10px] font-bold text-[#64748B] block">Render hours this month</span>
+                              <span className={`font-bold ${usage.warn ? "text-rose-700" : "text-[#0F172A]"}`}>{usage.text}</span>
+                              {usage.percent !== undefined && (
+                                <div className="h-1.5 mt-1.5 rounded-full bg-[#CBD5E1] overflow-hidden">
+                                  <div className={`h-full ${usage.warn ? "bg-rose-600" : "bg-emerald-600"}`} style={{ width: `${usage.percent}%` }} />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
 
                         {svc.lastError && (
                           <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium">
@@ -2212,7 +2252,7 @@ const AdminDashboard = () => {
                 <div>
                   <h4 className="text-base font-extrabold text-[#0F172A] flex items-center gap-2">
                     <Mail size={18} className="text-[#0A4FE0]" />
-                    Client Project Services (Email & Telegram Quota) ({clientServices.length || 4})
+                    Client Project Services (Email & Telegram Quota) ({clientServices.length})
                   </h4>
                   <p className="text-xs text-[#64748B]">
                     Monitored directly via API from AK Webflair Admin — checks delivery health, daily limits & bot status
@@ -2594,6 +2634,25 @@ const AdminDashboard = () => {
                     </div>
                   );
                 })()}
+
+                {/* OTHER CLIENTS */}
+                {clientServices
+                  .filter((s) => !/^(sakthi|chocolate-mine)-/.test(s.id))
+                  .map((s) => (
+                    <div key={s.id} className="bg-white rounded-3xl p-5 border border-[#CBD5E1] shadow-xs space-y-2 text-xs">
+                      <span className="text-[10px] font-bold uppercase text-[#64748B] tracking-wider">{s.serviceType}</span>
+                      <h5 className="text-base font-extrabold text-[#0F172A]">{s.projectName}</h5>
+                      <p className={`font-extrabold ${s.status === "healthy" ? "text-emerald-700" : "text-rose-700"}`}>
+                        {s.status === "healthy" ? "Working" : s.details?.error || s.status.replace("_", " ")}
+                      </p>
+                      <p className="text-[#475569]">
+                        {s.details?.botUsername || (s.details?.credits !== undefined ? `${s.details.credits} emails left` : "")}
+                      </p>
+                      <p className="text-[10px] text-[#94A3B8] font-mono">
+                        {s.lastChecked ? new Date(s.lastChecked).toLocaleTimeString() : "Pending"}
+                      </p>
+                    </div>
+                  ))}
               </div>
             </div>
 

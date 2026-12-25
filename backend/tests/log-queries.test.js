@@ -11,6 +11,10 @@ test('log filters are built from the page controls', () => {
   assert.deepEqual([page, limit], [3, 200]);
 });
 
+test('open problems leave out recovered errors', () => {
+  assert.deepEqual(parseLogQuery({ level: 'open' }).filter.$and, [{ level: { $in: ['error', 'critical'] }, resolved: { $ne: true } }]);
+});
+
 test('unsafe input cannot reach the database', () => {
   assert.deepEqual(parseLogQuery({ project: { $ne: '' }, level: { $ne: '' }, status: { $gt: 1 } }).filter, {});
   const { filter } = parseLogQuery({ search: 'orders(' });

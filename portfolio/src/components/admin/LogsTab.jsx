@@ -13,8 +13,55 @@ const FIELD = "bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A]
 
 const formatTime = (value) => new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "medium" });
 
+// Errors the monitor checks again by itself, so it knows when they are over.
+const CHECKED_AGAIN = /^(SERVER_DOWN|EMAIL_|TELEGRAM_FAILURE)/;
+
+function formatDuration(ms) {
+  const minutes = Math.max(1, Math.round(ms / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
+}
+
+/** The story of one error, from start to recovery. */
+function ErrorTree({ log }) {
+  const startedAt = log.details?.downSince || log.createdAt;
+  const steps = [
+    { color: "bg-rose-600", title: "Problem started", text: `${formatTime(startedAt)}: ${log.message}` },
+    { color: "bg-[#0A4FE0]", title: log.telegramSent ? "Telegram alert sent" : "No Telegram alert was sent", text: "" },
+    log.resolved
+      ? {
+          color: "bg-emerald-600",
+          title: "Recovered",
+          text: log.resolvedAt
+            ? `${formatTime(log.resolvedAt)}, after about ${formatDuration(new Date(log.resolvedAt) - new Date(startedAt))}`
+            : "Working again. The exact time was not recorded.",
+        }
+      : { color: "bg-amber-500", title: "Not recovered yet", text: "The monitor keeps checking and updates this by itself." },
+    {
+      color: "bg-slate-400",
+      title: "What to do next",
+      text: log.resolved
+        ? "Nothing now. If it happens often, open this project's logs on Render at the time above."
+        : "Follow \"How to fix\" below.",
+    },
+  ];
+  return (
+    <ol className="mb-4 ml-1.5 border-l-2 border-[#CBD5E1]">
+      {steps.map((step) => (
+        <li key={step.title} className="relative pl-5 pb-3 last:pb-0">
+          <span className={`absolute -left-[7px] top-1 w-3 h-3 rounded-full ${step.color}`} />
+          <p className="font-extrabold text-[#0F172A]">{step.title}</p>
+          {step.text && <p className="text-[#334155] break-words">{step.text}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function LogRow({ log }) {
   const { details = {} } = log;
+  const hasTree = log.level !== "info" && CHECKED_AGAIN.test(log.type || "");
   const rows = [
     ["Problem", details.issue],
     ["Reason", details.whatHappened],
@@ -22,22 +69,24 @@ function LogRow({ log }) {
     ["Where", [details.method, details.endpoint || details.url].filter(Boolean).join(" ")],
     ["Code line", details.source],
     ["First seen", log.lastSeenAt ? formatTime(log.createdAt) : ""],
-    ["Telegram", log.telegramSent ? "Alert sent" : "No alert sent"],
+    ["Telegram", hasTree ? "" : log.telegramSent ? "Alert sent" : "No alert sent"],
   ].filter(([, value]) => value);
 
   return (
     <details className="group border-t border-[#F1F5F9]">
       <summary className="py-2.5 px-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs cursor-pointer hover:bg-[#F8FAFC] list-none">
         <span className="font-mono text-[#64748B] shrink-0">{formatTime(log.lastSeenAt || log.createdAt)}</span>
-        <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 ${LEVEL_STYLES[log.level] || LEVEL_STYLES.info}`}>
+        <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 ${log.resolved ? LEVEL_STYLES.info : LEVEL_STYLES[log.level] || LEVEL_STYLES.info}`}>
           {log.level}{log.statusCode ? ` ${log.statusCode}` : ""}
         </span>
         <span className="font-extrabold text-[#0F172A] shrink-0">{log.projectName}</span>
+        {log.resolved && <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 bg-emerald-100 text-emerald-800">Recovered</span>}
         {log.environment === "test" && <span className="font-bold text-[#64748B]">Test</span>}
         {log.repeatCount > 0 && <span className="font-bold text-rose-700 shrink-0">{log.repeatCount + 1} times</span>}
         <span className="basis-full md:basis-0 md:flex-1 md:truncate md:group-open:whitespace-normal min-w-0 text-[#334155] break-words">{log.message}</span>
       </summary>
       <div className="mb-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
+        {hasTree && <ErrorTree log={log} />}
         <dl className="space-y-1.5">
           {rows.map(([label, value]) => (
             <div key={label} className="flex flex-col sm:flex-row gap-x-3">
@@ -145,6 +194,7 @@ export default function LogsTab({ backendUrl, adminToken, project, onProjectChan
         </select>
         <select aria-label="Type" value={filters.level} onChange={change("level")} className={FIELD}>
           <option value="problems">Errors only</option>
+          <option value="open">Errors not recovered</option>
           <option value="warn">Warnings only</option>
           <option value="info">Info only</option>
           <option value="ALL">Everything</option>

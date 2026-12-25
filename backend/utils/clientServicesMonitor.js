@@ -1,4 +1,5 @@
 import SystemLog from '../models/SystemLog.js';
+import { resolveLogs } from './logQueries.js';
 import { sendTelegramAlert } from './telegramAlert.js';
 
 // Previous status tracking for alert deduplication
@@ -16,7 +17,7 @@ const failureCounts = {};
  * Alerts once when a service changes state. The new state is remembered only after
  * Telegram accepts the alert, so an undelivered alert is retried on the next check.
  */
-export async function reportState(statusKey, state, { projectName, title, level, type, message, details, statusCode, latencyMs, transient = false }) {
+export async function reportState(statusKey, state, { projectName, title, level, type, message, details, statusCode, latencyMs, transient = false, resolves }) {
   const previous = statusHistory[statusKey] || 'unknown';
   failureCounts[statusKey] = state === 'error' ? (failureCounts[statusKey] || 0) + 1 : 0;
   if (previous === state) return;
@@ -24,6 +25,8 @@ export async function reportState(statusKey, state, { projectName, title, level,
   if (transient && failureCounts[statusKey] < 2) return;
 
   const isRecovery = state === 'healthy';
+  // After a restart the earlier state is unknown, so the recovery time is too.
+  if (isRecovery && resolves) await resolveLogs(projectName, resolves, previous === 'unknown' ? null : new Date());
   if (isRecovery && previous === 'unknown') {
     statusHistory[statusKey] = state;
     return;
@@ -136,6 +139,7 @@ async function checkBrevoAccount({
     const quotaAlert = {
       healthy: {
         title: 'Email service is working again',
+        resolves: ['EMAIL_FAILURE', 'EMAIL_QUOTA_WARNING', 'EMAIL_QUOTA_EXCEEDED'],
         level: 'success',
         details: { 'Credits left': remainingCredits },
       },
@@ -288,6 +292,7 @@ async function checkTelegramBot({
     await reportState(statusKey, 'healthy', {
       projectName,
       title: 'Client Telegram bot is working again',
+      resolves: ['TELEGRAM_FAILURE'],
       level: 'success',
       details: { Bot: `@${bot.username}` },
     });
@@ -405,44 +410,69 @@ export async function checkChocolateMineTelegram() {
 }
 
 /**
- * 5. Run All Client Service Checks
+ * 5. Check HM Brand Brevo Email API & Quota
+ */
+export async function checkHmBrandBrevoEmail() {
+  return checkBrevoAccount({
+    id: 'hm-brand-brevo',
+    projectName: 'HM Brand',
+    apiKey: process.env.HM_BRAND_BREVO_API_KEY,
+    envKeyName: 'HM_BRAND_BREVO_API_KEY',
+    statusKey: 'hmBrandBrevo',
+  });
+}
+
+/**
+ * 6. Check HM Brand Telegram Order Bot
+ */
+export async function checkHmBrandTelegram() {
+  return checkTelegramBot({
+    id: 'hm-brand-telegram',
+    projectName: 'HM Brand',
+    token: process.env.HM_BRAND_TELEGRAM_BOT_TOKEN,
+    chatId: process.env.HM_BRAND_TELEGRAM_CHAT_ID,
+    envTokenName: 'HM_BRAND_TELEGRAM_BOT_TOKEN',
+    statusKey: 'hmBrandTelegram',
+  });
+}
+
+const CLIENT_CHECKS = [
+  ['sakthi-brevo', 'Sakthi Frozen Foods', 'Email', checkSakthiBrevoEmail],
+  ['sakthi-telegram', 'Sakthi Frozen Foods', 'Telegram', checkSakthiTelegram],
+  ['chocolate-mine-brevo', 'The Chocolate Mine', 'Email', checkChocolateMineBrevoEmail],
+  ['chocolate-mine-telegram', 'The Chocolate Mine', 'Telegram', checkChocolateMineTelegram],
+  ['hm-brand-brevo', 'HM Brand', 'Email', checkHmBrandBrevoEmail],
+  ['hm-brand-telegram', 'HM Brand', 'Telegram', checkHmBrandTelegram],
+];
+
+/**
+ * 7. Run All Client Service Checks
  * @param {boolean} [forceTelegramSummary=false]
  */
 export async function checkAllClientServices(forceTelegramSummary = false) {
-  console.log('🔍 [CLIENT SERVICES MONITOR] Checking Sakthi Brevo & Telegram, Chocolate Mine Brevo & Telegram...');
+  console.log(`🔍 [CLIENT SERVICES MONITOR] Checking ${CLIENT_CHECKS.length} email and Telegram services...`);
 
-  const [sakthiBrevoRes, sakthiTgRes, chocBrevoRes, chocTgRes] = await Promise.allSettled([
-    checkSakthiBrevoEmail(),
-    checkSakthiTelegram(),
-    checkChocolateMineBrevoEmail(),
-    checkChocolateMineTelegram(),
-  ]);
-
-  const services = [
-    sakthiBrevoRes.status === 'fulfilled' ? sakthiBrevoRes.value : { id: 'sakthi-brevo', status: 'error', error: sakthiBrevoRes.reason },
-    sakthiTgRes.status === 'fulfilled' ? sakthiTgRes.value : { id: 'sakthi-telegram', status: 'error', error: sakthiTgRes.reason },
-    chocBrevoRes.status === 'fulfilled' ? chocBrevoRes.value : { id: 'chocolate-mine-brevo', status: 'error', error: chocBrevoRes.reason },
-    chocTgRes.status === 'fulfilled' ? chocTgRes.value : { id: 'chocolate-mine-telegram', status: 'error', error: chocTgRes.reason },
-  ];
+  const results = await Promise.allSettled(CLIENT_CHECKS.map(([, , , check]) => check()));
+  const services = results.map((result, index) => {
+    if (result.status === 'fulfilled') return result.value;
+    const [id, projectName, serviceType] = CLIENT_CHECKS[index];
+    return { id, projectName, serviceType, status: 'error', details: { error: result.reason?.message || 'Check failed' }, lastChecked: new Date() };
+  });
 
   cachedClientServices = services;
   lastCheckedTimestamp = new Date();
 
   // If user requested manual test from admin dashboard, send summary to Telegram
   if (forceTelegramSummary) {
-    const sakthiBrevoStatus = services[0].status === 'healthy' ? `✅ Healthy (${services[0].details?.credits ?? 0} Brevo credits)` : `❌ ${services[0].status}`;
-    const sakthiTgStatus = services[1].status === 'healthy' ? `✅ Active (${services[1].details?.botUsername})` : `❌ ${services[1].details?.error || services[1].status}`;
-    const chocBrevoStatus = services[2].status === 'healthy' ? `✅ Healthy (${services[2].details?.credits ?? 0} Brevo credits)` : `❌ ${services[2].status}`;
-    const chocTgStatus = services[3].status === 'healthy' ? `✅ Active (${services[3].details?.botUsername})` : `❌ ${services[3].details?.error || services[3].status}`;
-
+    const describe = ({ status, details }) => {
+      if (status !== 'healthy') return `❌ ${details?.error || status}`;
+      return details?.botUsername ? `✅ Active (${details.botUsername})` : `✅ Healthy (${details?.credits ?? 0} Brevo credits)`;
+    };
     await sendTelegramAlert({
       title: 'Manual Client Services Audit',
-      level: services.some(s => s.status !== 'healthy') ? 'warn' : 'success',
+      level: services.some((service) => service.status !== 'healthy') ? 'warn' : 'success',
       details: {
-        'Sakthi Frozen Foods Email': sakthiBrevoStatus,
-        'Sakthi Frozen Foods Telegram': sakthiTgStatus,
-        'Chocolate Mine Email': chocBrevoStatus,
-        'Chocolate Mine Telegram': chocTgStatus,
+        ...Object.fromEntries(services.map((service, index) => [`${CLIENT_CHECKS[index][1]} ${CLIENT_CHECKS[index][2]}`, describe(service)])),
         'Audited By': 'AK Webflair Admin Control Center',
       },
       footer: 'Client project monitoring is operating strictly from central admin.',

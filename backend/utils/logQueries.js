@@ -1,3 +1,5 @@
+import SystemLog from '../models/SystemLog.js';
+
 const LEVELS = new Set(['info', 'warn', 'error', 'critical']);
 const HOUR_MS = 60 * 60 * 1000;
 export const PROBLEM_LEVELS = ['error', 'critical'];
@@ -18,6 +20,7 @@ export function parseLogQuery(query = {}, now = Date.now()) {
   if (chosen(query.project)) and.push({ projectName: chosen(query.project) });
   if (chosen(query.type)) and.push({ type: chosen(query.type) });
   if (query.level === 'problems') and.push({ level: { $in: PROBLEM_LEVELS } });
+  else if (query.level === 'open') and.push({ level: { $in: PROBLEM_LEVELS }, resolved: { $ne: true } });
   else if (LEVELS.has(query.level)) and.push({ level: query.level });
 
   const status = chosen(query.status);
@@ -43,6 +46,18 @@ export function parseClearQuery(query = {}, now = Date.now()) {
   return { createdAt: { $lt: cutoff }, $or: [{ lastSeenAt: null }, { lastSeenAt: { $lt: cutoff } }] };
 }
 
+/** Marks earlier errors of a service as recovered. Never throws: a log update must not stop monitoring. */
+export async function resolveLogs(projectName, types, resolvedAt) {
+  try {
+    await SystemLog.updateMany(
+      { projectName, type: { $in: types }, resolved: { $ne: true } },
+      { $set: { resolved: true, ...(resolvedAt ? { resolvedAt } : {}) } },
+    );
+  } catch (error) {
+    console.warn('⚠️ Could not mark logs as recovered:', error.message);
+  }
+}
+
 /** Problems per project in the last hours, newest first. */
 export function problemSummaryPipeline(hours = 24, now = Date.now()) {
   return [
@@ -56,6 +71,7 @@ export function problemSummaryPipeline(hours = 24, now = Date.now()) {
         lastSeen: { $first: '$seenAt' },
         lastMessage: { $first: '$message' },
         lastStatusCode: { $first: '$statusCode' },
+        lastResolved: { $first: '$resolved' },
       },
     },
     { $sort: { lastSeen: -1 } },
