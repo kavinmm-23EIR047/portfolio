@@ -1152,7 +1152,7 @@ const AdminDashboard = () => {
     for (const workspace of renderUsage.workspaces || []) {
       const usage = workspace.services.find((item) => item.project === svc.name);
       if (usage) {
-        return { text: `${usage.hours.toFixed(1)} of ${workspace.limit} hours used`, percent: Math.min(100, (workspace.hours / workspace.limit) * 100), warn: workspace.state !== "healthy" };
+        return { text: `${usage.hours.toFixed(1)} of ${workspace.limit} hours used${renderUsage.resetsAt ? `, resets ${new Date(renderUsage.resetsAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}`, percent: Math.min(100, (workspace.hours / workspace.limit) * 100), warn: workspace.state !== "healthy" };
       }
     }
     return { text: "Add this account's key to RENDER_API_KEYS" };

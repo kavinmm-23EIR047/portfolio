@@ -241,7 +241,7 @@ export default function StatusTab({ backendUrl, adminToken, onOpenLogs }) {
         </Table>
       </Card>
 
-      <Card title="Render free hours this month" note="Each Render workspace gets 750 hours a month, shared by all its free services. Counted every hour.">
+      <Card title="Render free hours this month" note="Each Render workspace gets 750 hours a month, shared by all its free services. Counted every hour. Render's own Billing page can be about a day behind.">
         {data.usage && !data.usage.configured && (
           <p className="text-xs text-[#64748B]">Not set up yet. Add RENDER_API_KEYS to the central backend in Render.</p>
         )}
@@ -256,7 +256,7 @@ export default function StatusTab({ backendUrl, adminToken, onOpenLogs }) {
             <div className="flex flex-wrap justify-between gap-x-4 text-xs text-[#0F172A]">
               <span className="font-extrabold">{workspace.name}</span>
               <span>
-                <b>{workspace.hours.toFixed(1)}</b> of {workspace.limit} hours, about {Math.round(workspace.projectedHours)} by month end
+                <b>{workspace.hours.toFixed(1)}</b> of {workspace.limit} hours, about {Math.round(workspace.projectedHours)} by month end. Resets {formatTime(data.usage.resetsAt)}
               </span>
             </div>
             <progress
@@ -265,7 +265,7 @@ export default function StatusTab({ backendUrl, adminToken, onOpenLogs }) {
               aria-label={`Hours used by ${workspace.name}`}
               className={`w-full h-2 mt-1.5 ${workspace.state === "healthy" ? "accent-emerald-600" : "accent-rose-600"}`}
             />
-            <Table headings={["Project", "Hours used", "Counted since"]}>
+            <Table headings={["Project", "This month", "Last month", "Counted since"]}>
               {workspace.services.map((service) => (
                 <tr key={service.id} className="border-t border-[#F1F5F9] text-[#0F172A]">
                   <td className="py-2.5 pr-4 font-bold">
@@ -273,6 +273,7 @@ export default function StatusTab({ backendUrl, adminToken, onOpenLogs }) {
                     {service.suspended && <span className="text-rose-700"> (suspended)</span>}
                   </td>
                   <td className="py-2.5 pr-4">{service.hours.toFixed(1)}</td>
+                  <td className="py-2.5 pr-4">{service.lastMonthHours?.toFixed(1) ?? "--"}</td>
                   <td className="py-2.5 whitespace-nowrap">{formatTime(service.countedFrom)}</td>
                 </tr>
               ))}

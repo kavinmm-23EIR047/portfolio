@@ -4,7 +4,6 @@ import { reportState } from './clientServicesMonitor.js';
 
 const API = 'https://api.render.com/v1';
 const HOUR_MS = 60 * 60 * 1000;
-const RETENTION_MS = 7 * 24 * HOUR_MS; // how long Render keeps metrics on the free plan
 const STEP_MS = 5 * 60 * 1000;
 export const FREE_HOURS = 750; // per workspace and month: https://render.com/docs/free
 
@@ -41,31 +40,41 @@ export function runningSeconds(series, from, to) {
   return Math.min(times.length * step, to - from) / 1000;
 }
 
+/** Counts one month up to a moment. The first count covers the month from its start, later ones add the new time. */
+async function countMonth(service, workspaceName, key, monthDate, to) {
+  const month = monthOf(monthDate);
+  const start = Math.max(monthStart(monthDate), Math.floor((Date.parse(service.createdAt) || 0) / STEP_MS) * STEP_MS);
+  const row = await RenderUsage.findOne({ serviceId: service.id, month });
+  const recount = !row || row.countedFrom - start > STEP_MS;
+  const from = recount ? start : row.countedUntil.getTime();
+  if (to <= from) return;
+
+  const params = new URLSearchParams({
+    resource: service.id, startTime: new Date(from).toISOString(), endTime: new Date(to).toISOString(), resolutionSeconds: STEP_MS / 1000,
+  });
+  const seconds = runningSeconds(await renderGet(`/metrics/memory?${params}`, key), from, to);
+  const details = {
+    name: service.name,
+    url: service.serviceDetails?.url || '',
+    workspaceId: service.ownerId,
+    workspaceName,
+    suspended: service.suspended === 'suspended',
+    countedUntil: new Date(to),
+  };
+  await RenderUsage.updateOne({ serviceId: service.id, month }, recount
+    ? { $set: { ...details, seconds, countedFrom: new Date(start) } }
+    : { $set: details, $inc: { seconds } }, { upsert: true });
+}
+
 async function countService(service, workspaceName, key, current) {
   // Whole steps only, and one step late, so no reading is missed or counted twice.
   const now = new Date(Math.floor(current / STEP_MS) * STEP_MS - STEP_MS);
-  const month = monthOf(now);
-  const row = await RenderUsage.findOne({ serviceId: service.id, month });
-  const from = Math.max(row ? row.countedUntil.getTime() : monthStart(now), Date.parse(service.createdAt) || 0, now - RETENTION_MS);
-  let seconds = 0;
-  if (now > from) {
-    const params = new URLSearchParams({
-      resource: service.id, startTime: new Date(from).toISOString(), endTime: now.toISOString(), resolutionSeconds: STEP_MS / 1000,
-    });
-    seconds = runningSeconds(await renderGet(`/metrics/memory?${params}`, key), from, now.getTime());
+  // Render resets the hours on the 1st (UTC). Finish the old month to its last minute, then start the new one.
+  const previous = new Date(monthStart(now) - 1);
+  if (await RenderUsage.exists({ serviceId: service.id, month: monthOf(previous), countedUntil: { $lt: new Date(monthStart(now)) } })) {
+    await countMonth(service, workspaceName, key, previous, monthStart(now));
   }
-  await RenderUsage.updateOne({ serviceId: service.id, month }, {
-    $set: {
-      name: service.name,
-      url: service.serviceDetails?.url || '',
-      workspaceId: service.ownerId,
-      workspaceName,
-      suspended: service.suspended === 'suspended',
-      countedUntil: now,
-    },
-    $inc: { seconds },
-    $setOnInsert: { countedFrom: new Date(from) },
-  }, { upsert: true });
+  await countMonth(service, workspaceName, key, now, now.getTime());
 }
 
 /** Totals per workspace, and where the month will end if the services keep running as they do now. */
@@ -141,14 +150,17 @@ export async function checkRenderUsage({ force = false } = {}) {
 
 export async function getRenderUsage() {
   const now = new Date();
-  const [rows, monitored] = await Promise.all([
+  const lastMonth = monthOf(new Date(monthStart(now) - 1));
+  const [rows, lastRows, monitored] = await Promise.all([
     RenderUsage.find({ month: monthOf(now) }).sort({ name: 1 }).lean(),
+    RenderUsage.find({ month: lastMonth }).lean(),
     MonitoredService.find().lean(),
   ]);
+  const lastHours = new Map(lastRows.map((row) => [row.serviceId, row.seconds / 3600]));
   const projectNames = new Map(monitored.map((service) => [hostOf(service.url), service.name]));
   const workspaces = summarizeWorkspaces(rows, now).map((workspace) => ({
     ...workspace,
-    services: workspace.services.map((service) => ({ ...service, project: projectNames.get(hostOf(service.url)) || '' })),
+    services: workspace.services.map((service) => ({ ...service, project: projectNames.get(hostOf(service.url)) || '', lastMonthHours: lastHours.get(service.id) ?? null })),
   }));
-  return { configured: apiKeys().length > 0, errors: lastErrors, workspaces };
+  return { configured: apiKeys().length > 0, errors: lastErrors, resetsAt: new Date(monthEnd(now)), workspaces };
 }
